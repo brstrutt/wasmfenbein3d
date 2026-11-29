@@ -24,11 +24,14 @@ struct ColumnSegment<'a> {
     should_highlight: PaintingHighlightState,
 }
 
+#[derive(PartialEq)]
 enum PaintingHighlightState {
     None,
     FirstAndLast,
     All,
 }
+
+const PAINTING_HIGHLIGHT_BORDER: usize = 2;
 
 impl<'a> ColumnRenderer<'a> {
     pub fn init(
@@ -116,10 +119,6 @@ impl<'a> ColumnRenderer<'a> {
                     / painting.width;
                 let should_highlight = if !painting_is_selected {
                     PaintingHighlightState::None
-                } else if texture_space_x as usize == 0
-                    || texture_space_x as usize == (painting.texture.width() - 1)
-                {
-                    PaintingHighlightState::All
                 } else {
                     PaintingHighlightState::FirstAndLast
                 };
@@ -155,29 +154,22 @@ impl<'a> ColumnRenderer<'a> {
     pub fn render_column(&mut self, screen_buffer: &mut ScreenBuffer) {
         let mut screen_space_y = 0;
         for segment in &self.render_plan {
+            let mut screen_pixels_processed = 0;
+            let mut screen_pixels_left_to_process = segment.screen_space_end_y - screen_space_y;
+
             let mut tex_space_y = segment.texture_space_start_y;
+            let mut highlight = segment.should_highlight == PaintingHighlightState::FirstAndLast
+                || segment.should_highlight == PaintingHighlightState::All;
             while screen_space_y < segment.screen_space_end_y
                 && self.screen.current_pixel_index < self.screen.column_last_pixel_index
             {
-                let tex_x = segment.texture_space_x as isize;
-                let tex_y = tex_space_y as isize;
-
-                let colour = match segment.should_highlight {
-                    PaintingHighlightState::None => segment
+                let colour = if highlight {
+                    &super::rgb::HIGHLIGHT
+                } else {
+                    segment
                         .texture
-                        .get_texel(tex_x, tex_y)
-                        .at_brightness_as_rgb(self.brightness_level),
-                    PaintingHighlightState::All => &super::rgb::HIGHLIGHT,
-                    PaintingHighlightState::FirstAndLast => {
-                        if tex_y == 0 || tex_y as usize == (segment.texture.height() - 1) {
-                            &super::rgb::HIGHLIGHT
-                        } else {
-                            segment
-                                .texture
-                                .get_texel(tex_x, tex_y)
-                                .at_brightness_as_rgb(self.brightness_level)
-                        }
-                    }
+                        .get_texel(segment.texture_space_x as isize, tex_space_y as isize)
+                        .at_brightness_as_rgb(self.brightness_level)
                 };
 
                 screen_buffer.render_pixel(self.screen.current_pixel_index, colour);
@@ -186,6 +178,14 @@ impl<'a> ColumnRenderer<'a> {
                 self.screen.current_pixel_index += screen_buffer.column_pixel_index_increment();
                 tex_space_y += segment.texture_space_y_increment;
                 screen_space_y += 1;
+
+                screen_pixels_processed += 1;
+                screen_pixels_left_to_process -= 1;
+
+                if segment.should_highlight == PaintingHighlightState::FirstAndLast {
+                    highlight = screen_pixels_processed < PAINTING_HIGHLIGHT_BORDER
+                        || screen_pixels_left_to_process <= PAINTING_HIGHLIGHT_BORDER;
+                }
             }
         }
     }
