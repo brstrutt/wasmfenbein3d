@@ -84,7 +84,8 @@
                     "top_left": {
                         "x": 2.85,
                         "y": 0.1
-                    }
+                    },
+                    "interactable": true
                 },
                 {
                     "id": "blood_in_the_darkness",
@@ -247,21 +248,24 @@
                     "top_left": {
                         "x": 0.4,
                         "y": 0.6
-                    }
+                    },
+                    "interactable": true
                 },
                 {
                     "id": "nokia_art_jam_3_keyboard_cat",
                     "top_left": {
                         "x": 2.0,
                         "y": 0.6
-                    }
+                    },
+                    "interactable": true
                 },
                 {
                     "id": "nokia_art_jam_3_worms",
                     "top_left": {
                         "x": 3.5,
                         "y": 0.6
-                    }
+                    },
+                    "interactable": true
                 }
             ]
         },
@@ -336,7 +340,8 @@
                     "top_left": {
                         "x": 3.0,
                         "y": 0.2
-                    }
+                    },
+                    "interactable": true
                 }
             ]
         }

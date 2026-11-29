@@ -68,7 +68,9 @@ impl InputState {
                         .wall
                         .get_wall_space_x_position(&collision.intersection),
                 ) {
-                    item_ids.push(painting.id.clone());
+                    if painting.interactable {
+                        item_ids.push(painting.id.clone());
+                    }
                 }
             };
         }

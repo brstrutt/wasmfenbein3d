@@ -61,6 +61,7 @@ struct JsonPainting {
     id: String,
     top_left: Point2D,
     bottom_right: Option<Point2D>,
+    interactable: Option<bool>,
 }
 
 impl JsonPainting {
@@ -71,12 +72,14 @@ impl JsonPainting {
                 textures.get(self.id.as_str()),
                 self.top_left,
                 bottom_right,
+                self.interactable.unwrap_or(false),
             )
         } else {
             Painting::new_to_scale(
                 self.id.as_str(),
                 textures.get(self.id.as_str()),
                 self.top_left,
+                self.interactable.unwrap_or(false),
             )
         }
     }

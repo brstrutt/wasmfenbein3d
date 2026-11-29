@@ -10,6 +10,7 @@ pub struct Painting {
     pub bottom_right_corner: Point2D,
     pub width: f64,
     pub height: f64,
+    pub interactable: bool,
 }
 
 impl Painting {
@@ -17,6 +18,7 @@ impl Painting {
         id: &str,
         texture: &Rc<Box<dyn TexelProvider>>,
         top_left_corner: Point2D,
+        interactable: bool,
     ) -> Self {
         let bottom = WALL_HEIGHT - top_left_corner.y;
 
@@ -29,7 +31,13 @@ impl Painting {
 
         let bottom_right_corner = Point2D::new(right, bottom);
 
-        Painting::new(id, texture, top_left_corner, bottom_right_corner)
+        Painting::new(
+            id,
+            texture,
+            top_left_corner,
+            bottom_right_corner,
+            interactable,
+        )
     }
 
     pub fn new(
@@ -37,6 +45,7 @@ impl Painting {
         texture: &Rc<Box<dyn TexelProvider>>,
         top_left_corner: Point2D,
         bottom_right_corner: Point2D,
+        interactable: bool,
     ) -> Self {
         let size = bottom_right_corner - top_left_corner;
         Painting {
@@ -46,6 +55,7 @@ impl Painting {
             bottom_right_corner,
             width: size.x,
             height: size.y,
+            interactable,
         }
     }
 }
