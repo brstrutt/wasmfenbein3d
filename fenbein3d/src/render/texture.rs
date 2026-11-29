@@ -83,23 +83,6 @@ impl TexelProvider for Texture {
         &self.texels[(x as usize * self.height) + y as usize]
     }
 
-    fn is_on_edge(&self, x: isize, y: isize) -> bool {
-        if x == 0 {
-            return true;
-        }
-        if x as usize == self.width() - 1 {
-            return true;
-        }
-
-        if y == 0 {
-            return true;
-        }
-        if y as usize == self.height() - 1 {
-            return true;
-        }
-        false
-    }
-
     fn width(&self) -> usize {
         self.width
     }

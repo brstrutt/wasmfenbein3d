@@ -21,7 +21,13 @@ struct ColumnSegment<'a> {
     texture_space_x: f64,
     texture_space_start_y: f64,
     texture_space_y_increment: f64,
-    highlighted: bool,
+    should_highlight: PaintingHighlightState,
+}
+
+enum PaintingHighlightState {
+    None,
+    FirstAndLast,
+    All,
 }
 
 impl<'a> ColumnRenderer<'a> {
@@ -78,7 +84,7 @@ impl<'a> ColumnRenderer<'a> {
                 * wall_texture.height_f64()
                 / WALL_HEIGHT,
             texture_space_y_increment: wall_texture_space_y_increment,
-            highlighted: false,
+            should_highlight: PaintingHighlightState::None,
         };
 
         let mut render_plan = vec![];
@@ -104,16 +110,27 @@ impl<'a> ColumnRenderer<'a> {
 
             if painting_bottom_screen_space > segment_start_y {
                 let screen_space_end_y = painting_bottom_screen_space.min(screen_end_y as isize);
+                let painting_is_selected = selected_painting_ids.contains(&painting.id);
+                let texture_space_x = (column.wall_x_pos - painting.top_left_corner.x)
+                    * painting.texture.width_f64()
+                    / painting.width;
+                let should_highlight = if !painting_is_selected {
+                    PaintingHighlightState::None
+                } else if texture_space_x as usize == 0
+                    || texture_space_x as usize == (painting.texture.width() - 1)
+                {
+                    PaintingHighlightState::All
+                } else {
+                    PaintingHighlightState::FirstAndLast
+                };
 
                 render_plan.push(ColumnSegment {
                     texture: painting.texture.as_ref().as_ref(),
                     screen_space_end_y: painting_bottom_screen_space as usize,
-                    texture_space_x: (column.wall_x_pos - painting.top_left_corner.x)
-                        * painting.texture.width_f64()
-                        / painting.width,
+                    texture_space_x: texture_space_x,
                     texture_space_start_y: texture_space_start_y,
                     texture_space_y_increment,
-                    highlighted: selected_painting_ids.contains(&painting.id),
+                    should_highlight: should_highlight,
                 });
                 segment_start_y = screen_space_end_y;
             }
@@ -145,13 +162,22 @@ impl<'a> ColumnRenderer<'a> {
                 let tex_x = segment.texture_space_x as isize;
                 let tex_y = tex_space_y as isize;
 
-                let colour = if segment.highlighted && segment.texture.is_on_edge(tex_x, tex_y) {
-                    &super::rgb::HIGHLIGHT
-                } else {
-                    segment
+                let colour = match segment.should_highlight {
+                    PaintingHighlightState::None => segment
                         .texture
                         .get_texel(tex_x, tex_y)
-                        .at_brightness_as_rgb(self.brightness_level)
+                        .at_brightness_as_rgb(self.brightness_level),
+                    PaintingHighlightState::All => &super::rgb::HIGHLIGHT,
+                    PaintingHighlightState::FirstAndLast => {
+                        if tex_y == 0 || tex_y as usize == (segment.texture.height() - 1) {
+                            &super::rgb::HIGHLIGHT
+                        } else {
+                            segment
+                                .texture
+                                .get_texel(tex_x, tex_y)
+                                .at_brightness_as_rgb(self.brightness_level)
+                        }
+                    }
                 };
 
                 screen_buffer.render_pixel(self.screen.current_pixel_index, colour);
