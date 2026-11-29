@@ -38,9 +38,9 @@ pub const ERROR: RGB = RGB {
 };
 
 pub const HIGHLIGHT: RGB = RGB {
-    red: 0,
-    green: 0,
-    blue: 255,
+    red: 96,
+    green: 200,
+    blue: 63,
 };
 
 impl ops::Div<f64> for RGB {
