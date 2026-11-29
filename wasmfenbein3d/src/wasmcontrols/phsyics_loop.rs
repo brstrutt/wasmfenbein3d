@@ -45,6 +45,7 @@ fn setup_camera_motion_loop(state: Rc<RefCell<State>>) {
         if camera_rotation != 0 {
             state.camera = state.camera.rotate(camera_rotation as f64 * ROTATION_SPEED);
             state.camera.refresh_screen_rays();
+            state.update_selected_paintings();
         }
     });
 }

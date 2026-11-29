@@ -70,8 +70,13 @@ fn render_walls(state: &mut State) {
                 &state.camera.ray.origin,
                 &screen_height_f64,
             );
-            let mut renderer =
-                ColumnRenderer::init(&x, &screen_height_f64, &column_data, &state.screen_buffer);
+            let mut renderer = ColumnRenderer::init(
+                &x,
+                &screen_height_f64,
+                &column_data,
+                &state.screen_buffer,
+                &state.selected_painting_ids,
+            );
             renderer.render_column(&mut state.screen_buffer);
         }
     }

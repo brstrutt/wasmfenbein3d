@@ -20,8 +20,7 @@ pub fn setup(
                 let state = state.borrow();
 
                 if state.input.pointer_locked {
-                    let item_ids = state.input.get_items_under_cursor(&state);
-                    for id in item_ids {
+                    for id in &state.selected_painting_ids {
                         on_click(id.as_str());
                     }
                 }

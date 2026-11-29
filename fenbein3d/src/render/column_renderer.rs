@@ -21,6 +21,7 @@ struct ColumnSegment<'a> {
     texture_space_x: f64,
     texture_space_start_y: f64,
     texture_space_y_increment: f64,
+    highlighted: bool,
 }
 
 impl<'a> ColumnRenderer<'a> {
@@ -29,6 +30,7 @@ impl<'a> ColumnRenderer<'a> {
         screen_height: &'a f64,
         column: &'a ColumnData<'a>,
         screen_buffer: &ScreenBuffer,
+        selected_painting_ids: &Vec<String>,
     ) -> Self {
         let wall_space_pixel_height = WALL_HEIGHT / column.height_pixels;
         let mut wall_space_pixel_increment = wall_space_pixel_height;
@@ -76,6 +78,7 @@ impl<'a> ColumnRenderer<'a> {
                 * wall_texture.height_f64()
                 / WALL_HEIGHT,
             texture_space_y_increment: wall_texture_space_y_increment,
+            highlighted: false,
         };
 
         let mut render_plan = vec![];
@@ -110,6 +113,7 @@ impl<'a> ColumnRenderer<'a> {
                         / painting.width,
                     texture_space_start_y: texture_space_start_y,
                     texture_space_y_increment,
+                    highlighted: selected_painting_ids.contains(&painting.id),
                 });
                 segment_start_y = screen_space_end_y;
             }
@@ -138,10 +142,14 @@ impl<'a> ColumnRenderer<'a> {
             while screen_space_y < segment.screen_space_end_y
                 && self.screen.current_pixel_index < self.screen.column_last_pixel_index
             {
-                let colour = segment
-                    .texture
-                    .get_texel(segment.texture_space_x as isize, tex_space_y as isize)
-                    .at_brightness_as_rgb(self.brightness_level);
+                let colour = if segment.highlighted {
+                    &super::rgb::HIGHLIGHT
+                } else {
+                    segment
+                        .texture
+                        .get_texel(segment.texture_space_x as isize, tex_space_y as isize)
+                        .at_brightness_as_rgb(self.brightness_level)
+                };
 
                 screen_buffer.render_pixel(self.screen.current_pixel_index, colour);
                 screen_buffer.mark_pixel_as_rendered(self.screen.current_pixel_index);

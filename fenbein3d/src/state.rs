@@ -14,6 +14,7 @@ pub struct State {
     pub camera: Camera,
     pub input: InputState,
     pub stats: stats::Stats,
+    pub selected_painting_ids: Vec<String>,
 }
 
 impl State {
@@ -24,6 +25,11 @@ impl State {
             world,
             input: InputState::setup(),
             stats: stats::Stats::new(),
+            selected_painting_ids: vec![],
         }
+    }
+
+    pub fn update_selected_paintings(&mut self) {
+        self.selected_painting_ids = self.input.get_items_under_cursor(&self);
     }
 }
