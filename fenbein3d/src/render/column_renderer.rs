@@ -142,12 +142,15 @@ impl<'a> ColumnRenderer<'a> {
             while screen_space_y < segment.screen_space_end_y
                 && self.screen.current_pixel_index < self.screen.column_last_pixel_index
             {
-                let colour = if segment.highlighted {
+                let tex_x = segment.texture_space_x as isize;
+                let tex_y = tex_space_y as isize;
+
+                let colour = if segment.highlighted && segment.texture.is_on_edge(tex_x, tex_y) {
                     &super::rgb::HIGHLIGHT
                 } else {
                     segment
                         .texture
-                        .get_texel(segment.texture_space_x as isize, tex_space_y as isize)
+                        .get_texel(tex_x, tex_y)
                         .at_brightness_as_rgb(self.brightness_level)
                 };
 

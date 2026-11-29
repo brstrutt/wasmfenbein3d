@@ -55,6 +55,23 @@ impl TexelProvider for TilingTexture {
         self.texture.get_texel(x, y)
     }
 
+    fn is_on_edge(&self, x: isize, y: isize) -> bool {
+        if x == 0 {
+            return true;
+        }
+        if x as usize == self.width() - 1 {
+            return true;
+        }
+
+        if y == 0 {
+            return true;
+        }
+        if y as usize == self.height() - 1 {
+            return true;
+        }
+        false
+    }
+
     fn width(&self) -> usize {
         self.texture.width
     }
