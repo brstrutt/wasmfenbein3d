@@ -28,9 +28,9 @@ const PAINTING_HIGHLIGHT_BORDER: usize = 2;
 
 impl<'a> ColumnRenderer<'a> {
     pub fn init(
-        screen_x: &'a usize,
+        screen_x: usize,
         screen_height: &'a f64,
-        column: &'a ColumnData<'a>,
+        column: ColumnData<'a>,
         screen_buffer: &ScreenBuffer,
         selected_painting_ids: &Vec<String>,
     ) -> Self {
@@ -130,16 +130,17 @@ impl<'a> ColumnRenderer<'a> {
         ColumnRenderer {
             screen: ScreenSpace {
                 current_pixel_index: screen_buffer
-                    .coord_to_pixel_index(screen_x, &(screen_start_y as usize)),
+                    .coord_to_pixel_index(&screen_x, &(screen_start_y as usize)),
                 column_last_pixel_index: screen_buffer
-                    .coord_to_pixel_index(screen_x, &(screen_end_y as usize)),
+                    .coord_to_pixel_index(&screen_x, &(screen_end_y as usize)),
             },
             brightness_level: distance_to_brightness_level(column.distance_from_camera),
             render_plan,
         }
     }
 
-    pub fn render_column(&mut self, screen_buffer: &mut ScreenBuffer) {
+    pub fn render_column(&self, screen_buffer: &mut ScreenBuffer) {
+        let mut current_pixel_index = self.screen.current_pixel_index;
         let mut screen_space_y = 0;
         for segment in &self.render_plan {
             let mut screen_pixels_processed = 0;
@@ -148,7 +149,7 @@ impl<'a> ColumnRenderer<'a> {
             let mut tex_space_y = segment.texture_space_start_y;
             let mut highlight = segment.should_highlight;
             while screen_space_y < segment.screen_space_end_y
-                && self.screen.current_pixel_index < self.screen.column_last_pixel_index
+                && current_pixel_index < self.screen.column_last_pixel_index
             {
                 let colour = if highlight {
                     &super::rgb::HIGHLIGHT
@@ -159,10 +160,10 @@ impl<'a> ColumnRenderer<'a> {
                         .at_brightness_as_rgb(self.brightness_level)
                 };
 
-                screen_buffer.render_pixel(self.screen.current_pixel_index, colour);
-                screen_buffer.mark_pixel_as_rendered(self.screen.current_pixel_index);
+                screen_buffer.render_pixel(current_pixel_index, colour);
+                screen_buffer.mark_pixel_as_rendered(current_pixel_index);
 
-                self.screen.current_pixel_index += screen_buffer.column_pixel_index_increment();
+                current_pixel_index += screen_buffer.column_pixel_index_increment();
                 tex_space_y += segment.texture_space_y_increment;
                 screen_space_y += 1;
 
