@@ -5,7 +5,7 @@ use crate::{
 
 pub struct ColumnData<'a> {
     pub wall_x_pos: f64,
-    pub nearest_wall_intersection: &'a WallCollision<'a>,
+    pub nearest_wall_intersection: WallCollision<'a>,
     pub paintings: Vec<&'a Painting>,
     pub distance_from_camera: f64,
     pub height_pixels: f64,
@@ -13,7 +13,7 @@ pub struct ColumnData<'a> {
 
 impl<'a> ColumnData<'a> {
     pub fn init(
-        nearest_wall_intersection: &'a WallCollision,
+        nearest_wall_intersection: WallCollision<'a>,
         camera_position: &Point2D,
         screen_height_f64: &f64,
     ) -> Self {

@@ -60,24 +60,32 @@ fn render_walls(state: &mut State) {
     let screen_buffer = &state.screen_buffer;
     let screen_height_f64 = screen_buffer.height() as f64;
 
-    for x in 0..screen_buffer.width() {
-        let ray = state.camera.ray_for_column(x);
-        let wall_intersection = state.world.nearest_wall_intersecting_ray(&ray);
+    let column_render_plans = (0..screen_buffer.width())
+        .map(|x| {
+            let ray = state.camera.ray_for_column(x);
+            let wall_intersection = state.world.nearest_wall_intersecting_ray(&ray);
 
-        if let Some(wall_intersection) = wall_intersection {
-            let column_data = ColumnData::init(
-                &wall_intersection,
-                &state.camera.ray.origin,
-                &screen_height_f64,
-            );
-            let mut renderer = ColumnRenderer::init(
-                &x,
-                &screen_height_f64,
-                &column_data,
-                &state.screen_buffer,
-                &state.selected_painting_ids,
-            );
-            renderer.render_column(&mut state.screen_buffer);
+            if let Some(wall_intersection) = wall_intersection {
+                let column_data = ColumnData::init(
+                    wall_intersection,
+                    &state.camera.ray.origin,
+                    &screen_height_f64,
+                );
+                return Some(ColumnRenderer::init(
+                    x,
+                    &screen_height_f64,
+                    column_data,
+                    &state.screen_buffer,
+                    &state.selected_painting_ids,
+                ));
+            }
+            None
+        })
+        .collect::<Vec<_>>();
+
+    for plan in column_render_plans {
+        if let Some(plan) = plan {
+            plan.render_column(&mut state.screen_buffer);
         }
     }
 }
