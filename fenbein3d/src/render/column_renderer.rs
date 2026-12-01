@@ -21,14 +21,7 @@ struct ColumnSegment<'a> {
     texture_space_x: f64,
     texture_space_start_y: f64,
     texture_space_y_increment: f64,
-    should_highlight: PaintingHighlightState,
-}
-
-#[derive(PartialEq)]
-enum PaintingHighlightState {
-    None,
-    FirstAndLast,
-    All,
+    should_highlight: bool,
 }
 
 const PAINTING_HIGHLIGHT_BORDER: usize = 2;
@@ -87,7 +80,7 @@ impl<'a> ColumnRenderer<'a> {
                 * wall_texture.height_f64()
                 / WALL_HEIGHT,
             texture_space_y_increment: wall_texture_space_y_increment,
-            should_highlight: PaintingHighlightState::None,
+            should_highlight: false,
         };
 
         let mut render_plan = vec![];
@@ -117,11 +110,6 @@ impl<'a> ColumnRenderer<'a> {
                 let texture_space_x = (column.wall_x_pos - painting.top_left_corner.x)
                     * painting.texture.width_f64()
                     / painting.width;
-                let should_highlight = if !painting_is_selected {
-                    PaintingHighlightState::None
-                } else {
-                    PaintingHighlightState::FirstAndLast
-                };
 
                 render_plan.push(ColumnSegment {
                     texture: painting.texture.as_ref().as_ref(),
@@ -129,7 +117,7 @@ impl<'a> ColumnRenderer<'a> {
                     texture_space_x: texture_space_x,
                     texture_space_start_y: texture_space_start_y,
                     texture_space_y_increment,
-                    should_highlight: should_highlight,
+                    should_highlight: painting_is_selected,
                 });
                 segment_start_y = screen_space_end_y;
             }
@@ -158,8 +146,7 @@ impl<'a> ColumnRenderer<'a> {
             let mut screen_pixels_left_to_process = segment.screen_space_end_y - screen_space_y;
 
             let mut tex_space_y = segment.texture_space_start_y;
-            let mut highlight = segment.should_highlight == PaintingHighlightState::FirstAndLast
-                || segment.should_highlight == PaintingHighlightState::All;
+            let mut highlight = segment.should_highlight;
             while screen_space_y < segment.screen_space_end_y
                 && self.screen.current_pixel_index < self.screen.column_last_pixel_index
             {
@@ -182,7 +169,7 @@ impl<'a> ColumnRenderer<'a> {
                 screen_pixels_processed += 1;
                 screen_pixels_left_to_process -= 1;
 
-                if segment.should_highlight == PaintingHighlightState::FirstAndLast {
+                if segment.should_highlight {
                     highlight = screen_pixels_processed < PAINTING_HIGHLIGHT_BORDER
                         || screen_pixels_left_to_process <= PAINTING_HIGHLIGHT_BORDER;
                 }
