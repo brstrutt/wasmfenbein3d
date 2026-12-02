@@ -90,8 +90,9 @@ fn render_walls(state: &mut State) {
         if let Some(plan) = plan {
             let left_border_edge_index =
                 i.saturating_sub(column_renderer::PAINTING_HIGHLIGHT_BORDER_WIDTH);
-            let right_border_edge_index =
-                i.saturating_add(column_renderer::PAINTING_HIGHLIGHT_BORDER_WIDTH);
+            let right_border_edge_index = i
+                .saturating_add(column_renderer::PAINTING_HIGHLIGHT_BORDER_WIDTH)
+                .min(column_render_plans.len() - 1);
 
             let left_paintings = match column_render_plans
                 .get(left_border_edge_index)
