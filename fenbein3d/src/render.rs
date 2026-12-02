@@ -88,6 +88,16 @@ fn render_walls(state: &mut State) {
 
     for (i, plan) in column_render_plans.iter().enumerate() {
         if let Some(plan) = plan {
+            // This block of code exists to allow the render_column to render a vertical highlight on the edge of paintings.
+            // It works by:
+            // 1. find the columns we rendered either side of the current column
+            // 2. Grab the list of paintings shown in those columns
+            // 3. Find the list of paintings that only exist in BOTH of those columns (a painting only on one side indicates our current column is on the edge of that painting)
+            // 4. Pass this list to the column renderer, so it can highlight as appropriate
+            //
+            // Note: We control the width of the highlight by looking further away than just 1 column along. We check `PAINTING_HIGHLIGHT_BORDER_WIDTH` columns away instead.
+            // This way the vertical highlight ends up being `PAINTING_HIGHLIGHT_BORDER_WIDTH` pixels wide, which matches the thickness of the horizontal highlight border.
+
             let left_border_edge_index =
                 i.saturating_sub(column_renderer::PAINTING_HIGHLIGHT_BORDER_WIDTH);
             let right_border_edge_index = i
