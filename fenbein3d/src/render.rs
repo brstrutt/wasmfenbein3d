@@ -1,6 +1,9 @@
 use crate::{
     render::column_data::ColumnData,
-    state::{State, world::wall::WALL_HEIGHT},
+    state::{
+        State,
+        world::{painting::Painting, wall::WALL_HEIGHT},
+    },
 };
 use column_renderer::ColumnRenderer;
 use distance_to_brightness_level::distance_to_brightness_level;
@@ -83,9 +86,36 @@ fn render_walls(state: &mut State) {
         })
         .collect::<Vec<_>>();
 
-    for plan in column_render_plans {
+    for (i, plan) in column_render_plans.iter().enumerate() {
         if let Some(plan) = plan {
-            plan.render_column(&mut state.screen_buffer);
+            let left_border_edge_index =
+                i.saturating_sub(column_renderer::PAINTING_HIGHLIGHT_BORDER_WIDTH);
+            let right_border_edge_index =
+                i.saturating_add(column_renderer::PAINTING_HIGHLIGHT_BORDER_WIDTH);
+
+            let left_paintings = match column_render_plans
+                .get(left_border_edge_index)
+                .unwrap_or(&None)
+            {
+                None => &vec![],
+                Some(plan) => &plan.column_data.paintings,
+            };
+
+            let right_paintings = match column_render_plans
+                .get(right_border_edge_index)
+                .unwrap_or(&None)
+            {
+                None => &vec![],
+                Some(plan) => &plan.column_data.paintings,
+            };
+
+            let border_paintings: Vec<&Painting> = left_paintings
+                .iter()
+                .filter(|left| right_paintings.iter().any(|right| right.id == left.id))
+                .map(|painting| *painting)
+                .collect();
+
+            plan.render_column(&mut state.screen_buffer, &border_paintings);
         }
     }
 }

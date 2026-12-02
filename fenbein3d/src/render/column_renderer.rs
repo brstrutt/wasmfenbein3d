@@ -2,12 +2,13 @@ use super::{
     column_data::ColumnData, distance_to_brightness_level::distance_to_brightness_level,
     screen_buffer::ScreenBuffer, texel_provider::TexelProvider,
 };
-use crate::state::world::wall::WALL_HEIGHT;
+use crate::state::world::{painting::Painting, wall::WALL_HEIGHT};
 
 pub struct ColumnRenderer<'a> {
     screen: ScreenSpace,
     brightness_level: usize,
     render_plan: Vec<ColumnSegment<'a>>,
+    pub column_data: ColumnData<'a>,
 }
 
 struct ScreenSpace {
@@ -22,9 +23,10 @@ struct ColumnSegment<'a> {
     texture_space_start_y: f64,
     texture_space_y_increment: f64,
     should_highlight: bool,
+    painting_id: String,
 }
 
-const PAINTING_HIGHLIGHT_BORDER: usize = 2;
+pub const PAINTING_HIGHLIGHT_BORDER_WIDTH: usize = 2;
 
 impl<'a> ColumnRenderer<'a> {
     pub fn init(
@@ -81,6 +83,7 @@ impl<'a> ColumnRenderer<'a> {
                 / WALL_HEIGHT,
             texture_space_y_increment: wall_texture_space_y_increment,
             should_highlight: false,
+            painting_id: String::from(""),
         };
 
         let mut render_plan = vec![];
@@ -118,6 +121,7 @@ impl<'a> ColumnRenderer<'a> {
                     texture_space_start_y: texture_space_start_y,
                     texture_space_y_increment,
                     should_highlight: painting_is_selected,
+                    painting_id: painting.id.clone(),
                 });
                 segment_start_y = screen_space_end_y;
             }
@@ -136,10 +140,15 @@ impl<'a> ColumnRenderer<'a> {
             },
             brightness_level: distance_to_brightness_level(column.distance_from_camera),
             render_plan,
+            column_data: column,
         }
     }
 
-    pub fn render_column(&self, screen_buffer: &mut ScreenBuffer) {
+    pub fn render_column(
+        &self,
+        screen_buffer: &mut ScreenBuffer,
+        border_paintings: &Vec<&Painting>,
+    ) {
         let mut current_pixel_index = self.screen.current_pixel_index;
         let mut screen_space_y = 0;
         for segment in &self.render_plan {
@@ -148,10 +157,14 @@ impl<'a> ColumnRenderer<'a> {
 
             let mut tex_space_y = segment.texture_space_start_y;
             let mut highlight = segment.should_highlight;
+            let highlight_entire_column = highlight
+                && !border_paintings
+                    .iter()
+                    .any(|painting| painting.id == segment.painting_id);
             while screen_space_y < segment.screen_space_end_y
                 && current_pixel_index < self.screen.column_last_pixel_index
             {
-                let colour = if highlight {
+                let colour = if highlight_entire_column || highlight {
                     &super::rgb::HIGHLIGHT
                 } else {
                     segment
@@ -171,8 +184,8 @@ impl<'a> ColumnRenderer<'a> {
                 screen_pixels_left_to_process -= 1;
 
                 if segment.should_highlight {
-                    highlight = screen_pixels_processed < PAINTING_HIGHLIGHT_BORDER
-                        || screen_pixels_left_to_process <= PAINTING_HIGHLIGHT_BORDER;
+                    highlight = screen_pixels_processed < PAINTING_HIGHLIGHT_BORDER_WIDTH
+                        || screen_pixels_left_to_process <= PAINTING_HIGHLIGHT_BORDER_WIDTH;
                 }
             }
         }
