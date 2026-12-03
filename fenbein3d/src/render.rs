@@ -98,10 +98,9 @@ fn render_walls(state: &mut State) {
             // Note: We control the width of the highlight by looking further away than just 1 column along. We check `PAINTING_HIGHLIGHT_BORDER_WIDTH` columns away instead.
             // This way the vertical highlight ends up being `PAINTING_HIGHLIGHT_BORDER_WIDTH` pixels wide, which matches the thickness of the horizontal highlight border.
 
-            let left_border_edge_index =
-                i.saturating_sub(column_renderer::PAINTING_HIGHLIGHT_BORDER_WIDTH);
+            let left_border_edge_index = i.saturating_sub(state.config.highlight_width);
             let right_border_edge_index = i
-                .saturating_add(column_renderer::PAINTING_HIGHLIGHT_BORDER_WIDTH)
+                .saturating_add(state.config.highlight_width)
                 .min(column_render_plans.len() - 1);
 
             let left_paintings = match column_render_plans
@@ -126,7 +125,7 @@ fn render_walls(state: &mut State) {
                 .map(|painting| *painting)
                 .collect();
 
-            plan.render_column(&mut state.screen_buffer, &border_paintings);
+            plan.render_column(&mut state.screen_buffer, &border_paintings, &state.config);
         }
     }
 }

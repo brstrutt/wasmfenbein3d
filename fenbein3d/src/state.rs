@@ -3,6 +3,8 @@ use crate::{
     render::{camera::Camera, screen_buffer::ScreenBuffer},
 };
 
+pub mod config;
+use config::*;
 pub mod stats;
 pub mod textures;
 pub mod world;
@@ -15,17 +17,23 @@ pub struct State {
     pub input: InputState,
     pub stats: stats::Stats,
     pub selected_painting_ids: Vec<String>,
+    pub config: Config,
 }
 
 impl State {
-    pub fn setup(screen_buffer: ScreenBuffer, world: World) -> State {
-        State {
+    pub fn setup(screen_buffer: ScreenBuffer, world: World) -> Self {
+        Self::setup_with_config(screen_buffer, world, Config::default())
+    }
+
+    pub fn setup_with_config(screen_buffer: ScreenBuffer, world: World, config: Config) -> Self {
+        Self {
             camera: Camera::new(screen_buffer.width(), screen_buffer.height()),
             screen_buffer,
             world,
             input: InputState::setup(),
             stats: stats::Stats::new(),
             selected_painting_ids: vec![],
+            config,
         }
     }
 

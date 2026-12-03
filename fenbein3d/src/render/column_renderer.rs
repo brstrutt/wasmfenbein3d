@@ -2,7 +2,10 @@ use super::{
     column_data::ColumnData, distance_to_brightness_level::distance_to_brightness_level,
     screen_buffer::ScreenBuffer, texel_provider::TexelProvider,
 };
-use crate::state::world::{painting::Painting, wall::WALL_HEIGHT};
+use crate::state::{
+    config::Config,
+    world::{painting::Painting, wall::WALL_HEIGHT},
+};
 
 pub struct ColumnRenderer<'a> {
     screen: ScreenSpace,
@@ -25,8 +28,6 @@ struct ColumnSegment<'a> {
     should_highlight: bool,
     painting_id: String,
 }
-
-pub const PAINTING_HIGHLIGHT_BORDER_WIDTH: usize = 2;
 
 impl<'a> ColumnRenderer<'a> {
     pub fn init(
@@ -148,6 +149,7 @@ impl<'a> ColumnRenderer<'a> {
         &self,
         screen_buffer: &mut ScreenBuffer,
         border_paintings: &Vec<&Painting>,
+        config: &Config,
     ) {
         let mut current_pixel_index = self.screen.current_pixel_index;
         let mut screen_space_y = 0;
@@ -165,7 +167,7 @@ impl<'a> ColumnRenderer<'a> {
                 && current_pixel_index < self.screen.column_last_pixel_index
             {
                 let colour = if highlight_entire_column || highlight {
-                    &super::rgb::HIGHLIGHT
+                    &config.highlight_colour
                 } else {
                     segment
                         .texture
@@ -184,8 +186,8 @@ impl<'a> ColumnRenderer<'a> {
                 screen_pixels_left_to_process -= 1;
 
                 if segment.should_highlight {
-                    highlight = screen_pixels_processed < PAINTING_HIGHLIGHT_BORDER_WIDTH
-                        || screen_pixels_left_to_process <= PAINTING_HIGHLIGHT_BORDER_WIDTH;
+                    highlight = screen_pixels_processed < config.highlight_width
+                        || screen_pixels_left_to_process <= config.highlight_width;
                 }
             }
         }

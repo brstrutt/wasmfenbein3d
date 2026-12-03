@@ -4,7 +4,7 @@ mod hud;
 mod textures;
 mod web;
 
-use wasmfenbein3d::state::{State, textures::TextureLibrary, world};
+use wasmfenbein3d::state::{State, config::Config, textures::TextureLibrary, world};
 
 use crate::web::{access, main_canvas};
 
@@ -15,12 +15,16 @@ fn main() {
     let mut timing_logger = TimingLogger::new();
     log::info!("Starting up!");
 
-    let state = Rc::new(RefCell::new(State::setup(
+    let state = Rc::new(RefCell::new(State::setup_with_config(
         main_canvas::setup_screen_buffer(),
         world::World::load(
             &TextureLibrary::load(&textures::TILING_TEXTURES, &textures::TEXTURES),
             include_str!("./world/data.json"),
         ),
+        Config {
+            highlight_width: 3,
+            ..Config::default()
+        },
     )));
 
     timing_logger.log_time("State Setup!!");
