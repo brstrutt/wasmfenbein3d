@@ -1,9 +1,10 @@
 use super::rgb::{RGB, WHITE};
 
-pub const BRIGHTNESS_STEPS: usize = 15;
+const BRIGHTNESS_FLOOR: usize = 10;
+const BRIGHTNESS_FLOOR_F64: f64 = BRIGHTNESS_FLOOR as f64;
+pub const BRIGHTNESS_STEPS: usize = 10;
 pub const BRIGHTNESS_STEPS_F64: f64 = BRIGHTNESS_STEPS as f64;
 pub const MAX_BRIGHTNESS_INDEX: usize = BRIGHTNESS_STEPS - 1;
-const DARKNESS_SCALE_FACTOR: f64 = 1.3 / BRIGHTNESS_STEPS_F64;
 
 #[derive(Clone)]
 pub struct RgbBrightnessLookupTable {
@@ -15,8 +16,9 @@ impl RgbBrightnessLookupTable {
         let mut values = [WHITE; BRIGHTNESS_STEPS];
 
         for (index, value) in values.iter_mut().enumerate() {
-            let lightness_index = BRIGHTNESS_STEPS_F64 - index as f64;
-            *value = max_value / (f64::max(lightness_index * DARKNESS_SCALE_FACTOR, 1.0).powi(2));
+            let scaling_factor = (index as f64 + BRIGHTNESS_FLOOR_F64)
+                / (BRIGHTNESS_STEPS_F64 + BRIGHTNESS_FLOOR_F64);
+            *value = max_value * scaling_factor;
         }
 
         RgbBrightnessLookupTable { values }
