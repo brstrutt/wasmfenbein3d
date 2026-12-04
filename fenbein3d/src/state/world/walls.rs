@@ -1,32 +1,5 @@
-use std::rc::Rc;
-
 use super::wall::Wall;
-use crate::{
-    primitives::{line2d::Line2D, point2d::Point2D, ray2d::Ray2D},
-    render::texel_provider::TexelProvider,
-};
-
-pub fn walls_from_point_path(
-    points: &[Point2D],
-    texture: &Rc<Box<dyn TexelProvider>>,
-) -> Vec<Wall> {
-    if points.len() < 2 {
-        return vec![];
-    }
-
-    let mut lines = vec![];
-    for index in 0..(points.len() - 1) {
-        lines.push(Wall::new(
-            Line2D {
-                start: points[index],
-                end: points[index + 1],
-            },
-            &texture,
-            vec![],
-        ));
-    }
-    lines
-}
+use crate::primitives::{line2d::Line2D, point2d::Point2D, ray2d::Ray2D};
 
 pub struct WallCollision<'a> {
     pub intersection: Point2D,
