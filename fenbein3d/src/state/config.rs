@@ -3,6 +3,7 @@ use crate::render::rgb::RGB;
 pub struct Config {
     pub highlight_colour: RGB,
     pub highlight_width: usize,
+    pub wall_height_metres: f64,
 }
 
 impl Config {
@@ -14,6 +15,7 @@ impl Config {
                 blue: 63,
             },
             highlight_width: 2,
+            wall_height_metres: 2.0,
         }
     }
 }

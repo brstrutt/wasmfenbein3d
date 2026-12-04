@@ -4,6 +4,7 @@ use super::wall::Wall;
 use crate::{
     primitives::{line2d::Line2D, point2d::Point2D},
     state::{
+        config::Config,
         textures::TextureLibrary,
         world::{World, painting::Painting},
     },
@@ -17,11 +18,11 @@ pub struct JsonWorld {
 }
 
 impl JsonWorld {
-    pub fn to_world(&self, textures: &TextureLibrary) -> World {
+    pub fn to_world(&self, textures: &TextureLibrary, config: &Config) -> World {
         World::new(
             self.walls
                 .iter()
-                .map(|wall| wall.to_wall(textures))
+                .map(|wall| wall.to_wall(textures, config))
                 .collect(),
             textures.get(&self.floor_texture_id),
             textures.get(&self.ceiling_texture_id),
@@ -38,11 +39,11 @@ struct JsonWall {
 }
 
 impl JsonWall {
-    pub fn to_wall(&self, textures: &TextureLibrary) -> Wall {
+    pub fn to_wall(&self, textures: &TextureLibrary, config: &Config) -> Wall {
         let mut loaded_paintings = vec![];
         if let Some(paintings) = &self.paintings {
             for painting in paintings {
-                loaded_paintings.push(painting.to_painting(textures))
+                loaded_paintings.push(painting.to_painting(textures, config.wall_height_metres))
             }
         }
         Wall::new(
@@ -52,6 +53,7 @@ impl JsonWall {
             },
             textures.get(self.texture_id.as_str()),
             loaded_paintings,
+            config.wall_height_metres,
         )
     }
 }
@@ -65,7 +67,7 @@ struct JsonPainting {
 }
 
 impl JsonPainting {
-    pub fn to_painting(&self, textures: &TextureLibrary) -> Painting {
+    pub fn to_painting(&self, textures: &TextureLibrary, wall_height_metres: f64) -> Painting {
         if let Some(bottom_right) = self.bottom_right {
             Painting::new(
                 self.id.as_str(),
@@ -80,6 +82,7 @@ impl JsonPainting {
                 textures.get(self.id.as_str()),
                 self.top_left,
                 self.interactable.unwrap_or(false),
+                wall_height_metres,
             )
         }
     }

@@ -6,12 +6,11 @@ use crate::{
     render::texel_provider::TexelProvider,
 };
 
-pub const WALL_HEIGHT: f64 = 2.0;
-
 pub struct Wall {
     pub position: Line2D,
     pub texture: Rc<Box<dyn TexelProvider>>,
     pub paintings: Vec<Painting>,
+    pub height_metres: f64,
 }
 
 impl Wall {
@@ -19,12 +18,14 @@ impl Wall {
         line: Line2D,
         texture: &Rc<Box<dyn TexelProvider>>,
         mut paintings: Vec<Painting>,
+        height_metres: f64,
     ) -> Self {
         paintings.sort_by(|a, b| a.top_left_corner.y.total_cmp(&b.top_left_corner.y));
         Wall {
             position: line,
             texture: texture.clone(),
             paintings,
+            height_metres,
         }
     }
 

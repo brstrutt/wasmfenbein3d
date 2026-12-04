@@ -2,10 +2,7 @@ use super::{
     column_data::ColumnData, distance_to_brightness_level::distance_to_brightness_level,
     screen_buffer::ScreenBuffer, texel_provider::TexelProvider,
 };
-use crate::state::{
-    config::Config,
-    world::{painting::Painting, wall::WALL_HEIGHT},
-};
+use crate::state::{config::Config, world::painting::Painting};
 
 pub struct ColumnRenderer<'a> {
     screen: ScreenSpace,
@@ -37,9 +34,10 @@ impl<'a> ColumnRenderer<'a> {
         screen_buffer: &ScreenBuffer,
         selected_painting_ids: &Vec<String>,
     ) -> Self {
-        let wall_space_pixel_height = WALL_HEIGHT / column.height_pixels;
+        let wall_height = column.nearest_wall_intersection.wall.height_metres;
+        let wall_space_pixel_height = wall_height / column.height_pixels;
         let mut wall_space_pixel_increment = wall_space_pixel_height;
-        let mut screen_space_wall_increment = column.height_pixels / WALL_HEIGHT;
+        let mut screen_space_wall_increment = column.height_pixels / wall_height;
 
         let mut wall_start_y = 0.0;
 
@@ -58,14 +56,14 @@ impl<'a> ColumnRenderer<'a> {
             screen_end_y -= pixels_from_edge;
 
             //Update wall_space_pixel_increment as the start/end positions may not be exactly column_height distance apart
-            wall_space_pixel_increment = WALL_HEIGHT / (screen_end_y - screen_start_y) as f64;
-            screen_space_wall_increment = (screen_end_y - screen_start_y) as f64 / WALL_HEIGHT;
+            wall_space_pixel_increment = wall_height / (screen_end_y - screen_start_y) as f64;
+            screen_space_wall_increment = (screen_end_y - screen_start_y) as f64 / wall_height;
         }
 
         let wall_texture = column.nearest_wall_intersection.wall.texture.as_ref();
-        let wall_texture_space_x = column.wall_x_pos * wall_texture.width_f64() / WALL_HEIGHT;
+        let wall_texture_space_x = column.wall_x_pos * wall_texture.width_f64() / wall_height;
         let wall_texture_space_y_increment =
-            (wall_space_pixel_increment * wall_texture.height_f64()) / WALL_HEIGHT;
+            (wall_space_pixel_increment * wall_texture.height_f64()) / wall_height;
 
         let mut segment_start_y: isize = 0;
         let wall_space_y_to_screen_space_y = |wall_space_y: f64| {
@@ -81,7 +79,7 @@ impl<'a> ColumnRenderer<'a> {
             texture_space_x: wall_texture_space_x,
             texture_space_start_y: screen_space_y_to_wall_space_y(screen_space_start)
                 * wall_texture.height_f64()
-                / WALL_HEIGHT,
+                / wall_height,
             texture_space_y_increment: wall_texture_space_y_increment,
             should_highlight: false,
             painting_id: String::from(""),

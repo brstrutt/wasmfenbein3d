@@ -15,16 +15,18 @@ fn main() {
     let mut timing_logger = TimingLogger::new();
     log::info!("Starting up!");
 
+    let config = Config {
+        highlight_width: 3,
+        ..Config::default()
+    };
     let state = Rc::new(RefCell::new(State::setup_with_config(
         main_canvas::setup_screen_buffer(),
         world::World::load(
             &TextureLibrary::load(&textures::TILING_TEXTURES, &textures::TEXTURES),
             include_str!("./world/data.json"),
+            &config,
         ),
-        Config {
-            highlight_width: 3,
-            ..Config::default()
-        },
+        config,
     )));
 
     timing_logger.log_time("State Setup!!");

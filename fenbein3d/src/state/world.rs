@@ -8,7 +8,7 @@ use std::rc::Rc;
 use crate::{
     primitives::{line2d::Line2D, ray2d::Ray2D},
     render::texel_provider::TexelProvider,
-    state::{textures::TextureLibrary, world::load_from_json::JsonWorld},
+    state::{config::Config, textures::TextureLibrary, world::load_from_json::JsonWorld},
 };
 
 pub struct World {
@@ -18,10 +18,10 @@ pub struct World {
 }
 
 impl World {
-    pub fn load(textures: &TextureLibrary, json: &str) -> World {
+    pub fn load(textures: &TextureLibrary, json: &str, config: &Config) -> World {
         serde_json::from_str::<JsonWorld>(json)
             .expect("JSON was not well-formatted")
-            .to_world(textures)
+            .to_world(textures, config)
     }
 
     pub fn new(

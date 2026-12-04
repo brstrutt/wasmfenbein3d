@@ -1,6 +1,5 @@
 use std::rc::Rc;
 
-use super::wall::WALL_HEIGHT;
 use crate::{primitives::point2d::Point2D, render::texel_provider::TexelProvider};
 
 pub struct Painting {
@@ -19,8 +18,9 @@ impl Painting {
         texture: &Rc<Box<dyn TexelProvider>>,
         top_left_corner: Point2D,
         interactable: bool,
+        wall_height_metres: f64,
     ) -> Self {
-        let bottom = WALL_HEIGHT - top_left_corner.y;
+        let bottom = wall_height_metres - top_left_corner.y;
 
         let painting_height = bottom - top_left_corner.y;
 

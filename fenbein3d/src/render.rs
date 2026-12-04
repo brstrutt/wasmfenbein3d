@@ -1,9 +1,6 @@
 use crate::{
     render::column_data::ColumnData,
-    state::{
-        State,
-        world::{painting::Painting, wall::WALL_HEIGHT},
-    },
+    state::{State, world::painting::Painting},
 };
 use column_renderer::ColumnRenderer;
 use distance_to_brightness_level::distance_to_brightness_level;
@@ -37,7 +34,7 @@ fn render_background(state: &mut State) {
     let camera = state.camera.clone();
     let half_screen_height = screen_buffer.height() as f64 / 2.0;
 
-    let half_wall_height = half_screen_height * WALL_HEIGHT;
+    let half_wall_height = half_screen_height * state.config.wall_height_metres;
 
     for y in 0..screen_buffer.height() {
         let y_relative_to_center = y as f64 - half_screen_height;
