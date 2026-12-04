@@ -60,14 +60,9 @@ impl Camera {
 
         let fov_step_per_pixel = fov_radians / screen_width_pixels as f64;
 
-        let screen_ratio = (screen_height_pixels / screen_width_pixels) as f64;
-        let fov_screen_adjustment = fov_step_per_pixel * (screen_ratio - 1.0) * 0.5;
-
-        let angle_step = fov_step_per_pixel - fov_screen_adjustment;
-
         for column in 0..screen_width_pixels {
             let horizontal_pixel_coord: i64 = column as i64 - (screen_width_pixels as i64 / 2);
-            rays[column] = rays[column].rotate(angle_step * horizontal_pixel_coord as f64);
+            rays[column] = rays[column].rotate(fov_step_per_pixel * horizontal_pixel_coord as f64);
         }
         rays
     }
