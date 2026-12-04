@@ -19,7 +19,6 @@ impl Camera {
             screen_column_rays: Camera::calculate_all_column_rays(
                 central_ray,
                 screen_width,
-                screen_height,
                 fov_radians,
             ),
             fov_radians,
@@ -27,12 +26,8 @@ impl Camera {
     }
 
     pub fn refresh_screen_rays(&mut self) {
-        self.screen_column_rays = Camera::calculate_all_column_rays(
-            self.ray,
-            self.screen_width,
-            self.screen_height,
-            self.fov_radians,
-        );
+        self.screen_column_rays =
+            Camera::calculate_all_column_rays(self.ray, self.screen_width, self.fov_radians);
     }
 
     pub fn ray_for_column(&self, column: usize) -> Ray2D {
@@ -53,7 +48,6 @@ impl Camera {
     fn calculate_all_column_rays(
         central_ray: Ray2D,
         screen_width_pixels: usize,
-        screen_height_pixels: usize,
         fov_radians: f64,
     ) -> Vec<Ray2D> {
         let mut rays = vec![central_ray; screen_width_pixels];
