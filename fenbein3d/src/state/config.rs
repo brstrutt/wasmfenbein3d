@@ -1,9 +1,12 @@
+use std::f64::consts::PI;
+
 use crate::render::rgb::RGB;
 
 pub struct Config {
     pub highlight_colour: RGB,
     pub highlight_width: usize,
     pub wall_height_metres: f64,
+    pub fov_radians: f64,
 }
 
 impl Config {
@@ -16,6 +19,7 @@ impl Config {
             },
             highlight_width: 2,
             wall_height_metres: 2.0,
+            fov_radians: PI * (45.0 / 180.0),
         }
     }
 }

@@ -17,6 +17,7 @@ fn main() {
 
     let config = Config {
         highlight_width: 3,
+        fov_radians: 1.1,
         ..Config::default()
     };
     let state = Rc::new(RefCell::new(State::setup_with_config(

@@ -27,7 +27,11 @@ impl State {
 
     pub fn setup_with_config(screen_buffer: ScreenBuffer, world: World, config: Config) -> Self {
         Self {
-            camera: Camera::new(screen_buffer.width(), screen_buffer.height()),
+            camera: Camera::new(
+                screen_buffer.width(),
+                screen_buffer.height(),
+                config.fov_radians,
+            ),
             screen_buffer,
             world,
             input: InputState::setup(),

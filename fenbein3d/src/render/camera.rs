@@ -1,5 +1,3 @@
-use std::f64::consts::PI;
-
 use crate::primitives::{point2d::Point2D, ray2d::Ray2D};
 
 #[derive(Clone)]
@@ -8,13 +6,11 @@ pub struct Camera {
     screen_width: usize,
     screen_height: usize,
     screen_column_rays: Vec<Ray2D>,
+    fov_radians: f64,
 }
 
-const FOV_DEGREES: f64 = 45.0;
-const FOV_RADIANS: f64 = PI * (FOV_DEGREES / 180.0);
-
 impl Camera {
-    pub fn new(screen_width: usize, screen_height: usize) -> Camera {
+    pub fn new(screen_width: usize, screen_height: usize, fov_radians: f64) -> Camera {
         let central_ray = Ray2D::new(Point2D { x: 0.0, y: 0.0 }, Point2D { x: 0.0, y: 1.0 });
         Camera {
             ray: central_ray,
@@ -24,13 +20,19 @@ impl Camera {
                 central_ray,
                 screen_width,
                 screen_height,
+                fov_radians,
             ),
+            fov_radians,
         }
     }
 
     pub fn refresh_screen_rays(&mut self) {
-        self.screen_column_rays =
-            Camera::calculate_all_column_rays(self.ray, self.screen_width, self.screen_height);
+        self.screen_column_rays = Camera::calculate_all_column_rays(
+            self.ray,
+            self.screen_width,
+            self.screen_height,
+            self.fov_radians,
+        );
     }
 
     pub fn ray_for_column(&self, column: usize) -> Ray2D {
@@ -44,6 +46,7 @@ impl Camera {
             screen_width: self.screen_width,
             screen_height: self.screen_height,
             screen_column_rays: self.screen_column_rays.clone(),
+            fov_radians: self.fov_radians,
         }
     }
 
@@ -51,10 +54,11 @@ impl Camera {
         central_ray: Ray2D,
         screen_width_pixels: usize,
         screen_height_pixels: usize,
+        fov_radians: f64,
     ) -> Vec<Ray2D> {
         let mut rays = vec![central_ray; screen_width_pixels];
 
-        let fov_step_per_pixel = FOV_RADIANS / screen_width_pixels as f64;
+        let fov_step_per_pixel = fov_radians / screen_width_pixels as f64;
 
         let screen_ratio = (screen_height_pixels / screen_width_pixels) as f64;
         let fov_screen_adjustment = fov_step_per_pixel * (screen_ratio - 1.0) * 0.5;
