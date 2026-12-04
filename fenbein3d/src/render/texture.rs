@@ -20,6 +20,14 @@ pub struct Texture {
 
 impl Texture {
     pub fn new_from_bytes(bytes: &[u8], palette: &mut RgbPalette) -> Self {
+        Self::new_from_bytes_tracking_progress(bytes, palette, |_| {})
+    }
+
+    pub fn new_from_bytes_tracking_progress(
+        bytes: &[u8],
+        palette: &mut RgbPalette,
+        progress_callback: impl Fn(usize),
+    ) -> Self {
         let result = ImageReader::new(Cursor::new(bytes))
             .with_guessed_format()
             .expect("Failed to guess image format of raw data array.")
@@ -33,13 +41,17 @@ impl Texture {
         let mut texels = vec![RGBV::from_rgb(&WHITE, palette); width * height];
         let mut x = 0;
         let mut y = 0;
+        let mut i = 0;
         for rgb in bytes.pixels() {
             texels[x * height + y] = RGBV::from_u8(&rgb.0, palette);
+
+            i += 1;
             x += 1;
             if x >= width {
                 x = 0;
                 y += 1;
             }
+            progress_callback(i);
         }
 
         Texture {

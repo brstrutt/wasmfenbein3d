@@ -45,20 +45,37 @@ impl TextureLibrary {
     }
 
     pub fn insert_tiling_texture(&mut self, raw_data: &RawTexture) {
+        self.insert_tiling_texture_tracking_progress(raw_data, |_| {})
+    }
+    pub fn insert_tiling_texture_tracking_progress(
+        &mut self,
+        raw_data: &RawTexture,
+        progress_callback: impl Fn(usize),
+    ) {
         self.textures.insert(
             String::from(raw_data.id),
-            Rc::new(Box::new(TilingTexture::new_from_bytes(
+            Rc::new(Box::new(TilingTexture::new_from_bytes_tracking_progress(
                 raw_data.bytes,
                 &mut self.palette,
+                progress_callback,
             ))),
         );
     }
+
     pub fn insert_texture(&mut self, raw_data: &RawTexture) {
+        self.insert_texture_tracking_progress(raw_data, |_| {})
+    }
+    pub fn insert_texture_tracking_progress(
+        &mut self,
+        raw_data: &RawTexture,
+        progress_callback: impl Fn(usize),
+    ) {
         self.textures.insert(
             String::from(raw_data.id),
-            Rc::new(Box::new(Texture::new_from_bytes(
+            Rc::new(Box::new(Texture::new_from_bytes_tracking_progress(
                 raw_data.bytes,
                 &mut self.palette,
+                progress_callback,
             ))),
         );
     }

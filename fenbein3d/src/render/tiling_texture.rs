@@ -12,7 +12,15 @@ pub struct TilingTexture {
 
 impl TilingTexture {
     pub fn new_from_bytes(bytes: &[u8], palette: &mut RgbPalette) -> Self {
-        let texture = Texture::new_from_bytes(bytes, palette);
+        Self::new_from_bytes_tracking_progress(bytes, palette, |_| {})
+    }
+
+    pub fn new_from_bytes_tracking_progress(
+        bytes: &[u8],
+        palette: &mut RgbPalette,
+        progress_callback: impl Fn(usize),
+    ) -> Self {
+        let texture = Texture::new_from_bytes_tracking_progress(bytes, palette, progress_callback);
 
         if texture.width != texture.height {
             panic!(
