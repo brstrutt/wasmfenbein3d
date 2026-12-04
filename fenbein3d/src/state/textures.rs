@@ -33,50 +33,58 @@ impl TextureLibrary {
         }
     }
 
-    pub fn load(tiling_textures: &[&RawTexture], textures: &[&RawTexture]) -> Self {
+    pub async fn load(tiling_textures: &[&RawTexture], textures: &[&RawTexture]) -> Self {
         let mut library = TextureLibrary::new();
         for raw_texture in tiling_textures {
-            library.insert_tiling_texture(&raw_texture);
+            library.insert_tiling_texture(&raw_texture).await;
         }
         for raw_texture in textures {
-            library.insert_texture(&raw_texture);
+            library.insert_texture(&raw_texture).await;
         }
         library
     }
 
-    pub fn insert_tiling_texture(&mut self, raw_data: &RawTexture) {
-        self.insert_tiling_texture_tracking_progress(raw_data, |_| {})
+    pub async fn insert_tiling_texture(&mut self, raw_data: &RawTexture) {
+        self.insert_tiling_texture_tracking_progress(raw_data, async |_| {})
+            .await
     }
-    pub fn insert_tiling_texture_tracking_progress(
+    pub async fn insert_tiling_texture_tracking_progress(
         &mut self,
         raw_data: &RawTexture,
-        progress_callback: impl Fn(usize),
+        progress_callback: impl AsyncFn(usize),
     ) {
         self.textures.insert(
             String::from(raw_data.id),
-            Rc::new(Box::new(TilingTexture::new_from_bytes_tracking_progress(
-                raw_data.bytes,
-                &mut self.palette,
-                progress_callback,
-            ))),
+            Rc::new(Box::new(
+                TilingTexture::new_from_bytes_tracking_progress(
+                    raw_data.bytes,
+                    &mut self.palette,
+                    progress_callback,
+                )
+                .await,
+            )),
         );
     }
 
-    pub fn insert_texture(&mut self, raw_data: &RawTexture) {
-        self.insert_texture_tracking_progress(raw_data, |_| {})
+    pub async fn insert_texture(&mut self, raw_data: &RawTexture) {
+        self.insert_texture_tracking_progress(raw_data, async |_| {})
+            .await
     }
-    pub fn insert_texture_tracking_progress(
+    pub async fn insert_texture_tracking_progress(
         &mut self,
         raw_data: &RawTexture,
-        progress_callback: impl Fn(usize),
+        progress_callback: impl AsyncFn(usize),
     ) {
         self.textures.insert(
             String::from(raw_data.id),
-            Rc::new(Box::new(Texture::new_from_bytes_tracking_progress(
-                raw_data.bytes,
-                &mut self.palette,
-                progress_callback,
-            ))),
+            Rc::new(Box::new(
+                Texture::new_from_bytes_tracking_progress(
+                    raw_data.bytes,
+                    &mut self.palette,
+                    progress_callback,
+                )
+                .await,
+            )),
         );
     }
 

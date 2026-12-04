@@ -19,14 +19,14 @@ pub struct Texture {
 }
 
 impl Texture {
-    pub fn new_from_bytes(bytes: &[u8], palette: &mut RgbPalette) -> Self {
-        Self::new_from_bytes_tracking_progress(bytes, palette, |_| {})
+    pub async fn new_from_bytes(bytes: &[u8], palette: &mut RgbPalette) -> Self {
+        Self::new_from_bytes_tracking_progress(bytes, palette, async |_| {}).await
     }
 
-    pub fn new_from_bytes_tracking_progress(
+    pub async fn new_from_bytes_tracking_progress(
         bytes: &[u8],
         palette: &mut RgbPalette,
-        progress_callback: impl Fn(usize),
+        progress_callback: impl AsyncFn(usize),
     ) -> Self {
         let result = ImageReader::new(Cursor::new(bytes))
             .with_guessed_format()
@@ -51,7 +51,7 @@ impl Texture {
                 x = 0;
                 y += 1;
             }
-            progress_callback(i);
+            progress_callback(i).await;
         }
 
         Texture {
