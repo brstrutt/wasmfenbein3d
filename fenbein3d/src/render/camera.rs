@@ -3,19 +3,19 @@ use crate::primitives::{point2d::Point2D, ray2d::Ray2D};
 #[derive(Clone)]
 pub struct Camera {
     pub ray: Ray2D,
+    pub height_m: f64,
     screen_width: usize,
-    screen_height: usize,
     screen_column_rays: Vec<Ray2D>,
     fov_radians: f64,
 }
 
 impl Camera {
-    pub fn new(screen_width: usize, screen_height: usize, fov_radians: f64) -> Camera {
+    pub fn new(screen_width: usize, fov_radians: f64) -> Camera {
         let central_ray = Ray2D::new(Point2D { x: 0.0, y: 0.0 }, Point2D { x: 0.0, y: 1.0 });
         Camera {
             ray: central_ray,
+            height_m: 0.5,
             screen_width,
-            screen_height,
             screen_column_rays: Camera::calculate_all_column_rays(
                 central_ray,
                 screen_width,
@@ -38,10 +38,8 @@ impl Camera {
     pub fn rotate(&self, angle_radians: f64) -> Camera {
         Camera {
             ray: self.ray.rotate(angle_radians),
-            screen_width: self.screen_width,
-            screen_height: self.screen_height,
             screen_column_rays: self.screen_column_rays.clone(),
-            fov_radians: self.fov_radians,
+            ..*self
         }
     }
 
