@@ -262,8 +262,12 @@
                 {
                     "id": "nokia_art_jam_3_worms",
                     "top_left": {
-                        "x": 3.5,
-                        "y": 0.6
+                        "x": 3.0,
+                        "y": 0.8
+                    },
+                    "bottom_right": {
+                        "x": 4.0,
+                        "y": 1.8
                     },
                     "interactable": true
                 }

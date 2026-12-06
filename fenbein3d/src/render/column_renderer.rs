@@ -103,7 +103,7 @@ impl<'a> ColumnRenderer<'a> {
                 segment_start_y = painting_top_screen_space;
                 0.0
             } else {
-                (painting_top_screen_space as f64 * -1.0) * texture_space_y_increment
+                (segment_start_y - painting_top_screen_space) as f64 * texture_space_y_increment
             };
 
             if painting_bottom_screen_space > segment_start_y {
