@@ -44,7 +44,10 @@ jobs:
           with:
             # Upload the public directory
             path: './example/dist'
+            name: 'build-from-run-${{ github.run_attempt }}'
 
         - name: Deploy to GitHub Pages
           id: deployment
           uses: actions/deploy-pages@v5
+          with:
+            artifact_name: 'build-from-run-${{ github.run_attempt }}'
