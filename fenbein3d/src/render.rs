@@ -32,14 +32,25 @@ pub fn render_to_screen_buffer(state: &RefCell<State>) {
 fn render_background(state: &mut State) {
     let screen_buffer = &state.screen_buffer;
     let camera = state.camera.clone();
-    let half_screen_height = screen_buffer.height() as f64 / 2.0;
 
-    let half_wall_height = half_screen_height * state.config.wall_height_metres;
+    let dist_to_floor = camera.height_m;
+    let dist_to_ceiling = state.config.wall_height_metres - dist_to_floor;
+
+    let horizon_screen_height =
+        screen_buffer.height() as f64 * (dist_to_ceiling / state.config.wall_height_metres);
+    let horizon_wall_height = horizon_screen_height * state.config.wall_height_metres;
 
     for y in 0..screen_buffer.height() {
-        let y_relative_to_center = y as f64 - half_screen_height;
-        let dist_to_floor = ((1.0 / y_relative_to_center) * half_wall_height).abs();
-        let texture = if y_relative_to_center.is_sign_positive() {
+        let y_relative_to_horizon = y as f64 - horizon_screen_height;
+
+        let dist_to_plane = if y_relative_to_horizon < 0.0 {
+            dist_to_ceiling
+        } else {
+            dist_to_floor
+        };
+
+        let dist_to_floor = ((dist_to_plane / y_relative_to_horizon) * horizon_wall_height).abs();
+        let texture = if y_relative_to_horizon.is_sign_positive() {
             &state.world.floor
         } else {
             &state.world.ceiling
