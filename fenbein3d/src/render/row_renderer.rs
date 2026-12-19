@@ -16,7 +16,10 @@ pub fn render_row(
             let ray = camera.ray_for_column(x);
             let position = ray.origin + (ray.direction * dist_to_floor);
             let colour = texture
-                .get_texel((position.x * 16.0) as isize, (position.y * 16.0) as isize)
+                .get_texel(
+                    (position.x * texture.width_f64()) as isize,
+                    (position.y * texture.height_f64()) as isize,
+                )
                 .at_brightness_as_rgb(brightness);
 
             screen_buffer.render_pixel(pixel_index, colour);
