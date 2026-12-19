@@ -16,7 +16,7 @@ impl Camera {
             ray: central_ray,
             height_m: 0.5,
             screen_width,
-            screen_column_rays: Camera::calculate_all_column_rays(
+            screen_column_rays: Camera::get_rays_with_center_and_range(
                 central_ray,
                 screen_width,
                 fov_radians,
@@ -27,7 +27,7 @@ impl Camera {
 
     pub fn refresh_screen_rays(&mut self) {
         self.screen_column_rays =
-            Camera::calculate_all_column_rays(self.ray, self.screen_width, self.fov_radians);
+            Camera::get_rays_with_center_and_range(self.ray, self.screen_width, self.fov_radians);
     }
 
     pub fn ray_for_column(&self, column: usize) -> Ray2D {
@@ -43,18 +43,18 @@ impl Camera {
         }
     }
 
-    fn calculate_all_column_rays(
+    fn get_rays_with_center_and_range(
         central_ray: Ray2D,
-        screen_width_pixels: usize,
+        ray_count: usize,
         fov_radians: f64,
     ) -> Vec<Ray2D> {
-        let mut rays = vec![central_ray; screen_width_pixels];
+        let mut rays = vec![central_ray; ray_count];
 
-        let fov_step_per_pixel = fov_radians / screen_width_pixels as f64;
+        let fov_step_per_ray = fov_radians / ray_count as f64;
 
-        for column in 0..screen_width_pixels {
-            let horizontal_pixel_coord: i64 = column as i64 - (screen_width_pixels as i64 / 2);
-            rays[column] = rays[column].rotate(fov_step_per_pixel * horizontal_pixel_coord as f64);
+        for ray_id in 0..ray_count {
+            let ray_coord: i64 = ray_id as i64 - (ray_count as i64 / 2);
+            rays[ray_id] = rays[ray_id].rotate(fov_step_per_ray * ray_coord as f64);
         }
         rays
     }
