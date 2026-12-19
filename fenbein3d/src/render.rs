@@ -1,4 +1,5 @@
 use crate::{
+    primitives::{line2d::Line2D, point2d::Point2D},
     render::column_data::ColumnData,
     state::{State, world::painting::Painting},
 };
@@ -33,35 +34,41 @@ fn render_background(state: &mut State) {
     let screen_buffer = &state.screen_buffer;
     let camera = state.camera.clone();
 
-    let dist_to_floor = camera.height_m;
-    let dist_to_ceiling = state.config.wall_height_metres - dist_to_floor;
-
-    let horizon_screen_height =
-        screen_buffer.height() as f64 * (dist_to_ceiling / state.config.wall_height_metres);
-    let horizon_wall_height = horizon_screen_height * state.config.wall_height_metres;
+    // These lines represent the floor/ceiling planes. The camera only checks for collisions with them in 2D so they are lines rather than 3D planes
+    let floor_line = Line2D {
+        start: Point2D::new(-1_000_000.0, 0.0),
+        end: Point2D::new(1_000_000.0, 0.0),
+    };
+    let ceiling_line = Line2D {
+        start: Point2D::new(-1_000_000.0, state.config.wall_height_metres),
+        end: Point2D::new(1_000_000.0, state.config.wall_height_metres),
+    };
 
     for y in 0..screen_buffer.height() {
-        let y_relative_to_horizon = y as f64 - horizon_screen_height;
+        let ray = camera.ray_for_row(y);
+        let floor_intersection = ray.intersection(&floor_line);
+        let ceiling_intersection = ray.intersection(&ceiling_line);
 
-        let dist_to_plane = if y_relative_to_horizon < 0.0 {
-            dist_to_ceiling
+        let (plane_texture, plane_collision_point) = if let Some(point) = floor_intersection {
+            (&state.world.floor, point)
+        } else if let Some(point) = ceiling_intersection {
+            (&state.world.ceiling, point)
         } else {
-            dist_to_floor
+            continue;
         };
 
-        let dist_to_floor = ((dist_to_plane / y_relative_to_horizon) * horizon_wall_height).abs();
-        let texture = if y_relative_to_horizon.is_sign_positive() {
-            &state.world.floor
-        } else {
-            &state.world.ceiling
-        };
+        let distance_to_plane = Line2D {
+            start: camera.vertical_ray.origin,
+            end: plane_collision_point,
+        }
+        .length();
 
         row_renderer::render_row(
             &y,
             &camera,
-            dist_to_floor,
-            texture.as_ref().as_ref(),
-            distance_to_brightness_level(dist_to_floor),
+            distance_to_plane,
+            plane_texture.as_ref().as_ref(),
+            distance_to_brightness_level(distance_to_plane),
             &mut state.screen_buffer,
         );
     }
