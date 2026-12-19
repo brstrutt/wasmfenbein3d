@@ -88,6 +88,7 @@ fn render_walls(state: &mut State) {
                     column_data,
                     &state.screen_buffer,
                     &state.selected_painting_ids,
+                    &state.camera.height_m,
                 ));
             }
             None

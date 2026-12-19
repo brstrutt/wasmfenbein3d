@@ -33,6 +33,7 @@ impl<'a> ColumnRenderer<'a> {
         column: ColumnData<'a>,
         screen_buffer: &ScreenBuffer,
         selected_painting_ids: &Vec<String>,
+        camera_height: &f64,
     ) -> Self {
         let wall_height = column.nearest_wall_intersection.wall.height_metres;
         let wall_space_pixel_height = wall_height / column.height_pixels;
@@ -44,16 +45,21 @@ impl<'a> ColumnRenderer<'a> {
         let mut screen_start_y: isize = 0;
         let mut screen_end_y: isize = *screen_height as isize;
 
+        let camera_height_in_wall_space = camera_height / wall_height;
+
         if column.height_pixels > *screen_height {
             let offscreen_pixel_count = column.height_pixels - screen_height;
-            let half_offscreen_pixel_count = offscreen_pixel_count / 2.0;
-            let wallspace_adjustment = half_offscreen_pixel_count * wall_space_pixel_height;
+            let pixels_above_top_of_screen =
+                offscreen_pixel_count * (1.0 - camera_height_in_wall_space);
+            let wallspace_adjustment = pixels_above_top_of_screen * wall_space_pixel_height;
             wall_start_y += wallspace_adjustment;
         } else {
             // Ceil() the result to make the resulting wall height smaller. This avoids an issue where the wall is one pixel too tall and triggers index out of bounds errors when accessing the texture array
-            let pixels_from_edge = ((screen_height - column.height_pixels) / 2.0).ceil() as isize;
-            screen_start_y += pixels_from_edge;
-            screen_end_y -= pixels_from_edge;
+            screen_start_y += ((screen_height - column.height_pixels)
+                * (1.0 - camera_height_in_wall_space))
+                .ceil() as isize;
+            screen_end_y -= ((screen_height - column.height_pixels) * camera_height_in_wall_space)
+                .ceil() as isize;
 
             //Update wall_space_pixel_increment as the start/end positions may not be exactly column_height distance apart
             wall_space_pixel_increment = wall_height / (screen_end_y - screen_start_y) as f64;
