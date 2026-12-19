@@ -1,3 +1,5 @@
+use std::f64::consts::PI;
+
 use crate::{
     controls::InputState,
     render::{camera::Camera, screen_buffer::ScreenBuffer},
@@ -27,7 +29,12 @@ impl State {
 
     pub fn setup_with_config(screen_buffer: ScreenBuffer, world: World, config: Config) -> Self {
         Self {
-            camera: Camera::new(screen_buffer.width(), config.fov_radians),
+            camera: Camera::new(
+                screen_buffer.width(),
+                screen_buffer.height(),
+                config.fov_radians,
+                PI * (45.0 / 180.0),
+            ),
             screen_buffer,
             world,
             input: InputState::setup(),
