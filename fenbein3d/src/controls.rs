@@ -61,7 +61,10 @@ impl InputState {
 
     pub fn get_items_under_cursor(&self, state: &State) -> Vec<String> {
         let mut item_ids = vec![];
-        if let Some(collision) = state.world.nearest_wall_intersecting_ray(&state.camera.ray) {
+        if let Some(collision) = state
+            .world
+            .nearest_wall_intersecting_ray(&state.camera.horizontal_ray)
+        {
             if collision.wall.paintings.len() > 0 {
                 for painting in collision.wall.get_paintings_in_column(
                     collision
