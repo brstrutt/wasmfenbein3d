@@ -17,9 +17,8 @@ impl Point2D {
 
 #[cfg(test)]
 mod test {
-    use crate::utils::assert_floats_equal::tests::assert_floats_equal;
-
     use super::*;
+    use approx::assert_relative_eq;
 
     #[test]
     fn get_angle_is_the_inverse_of_rotating_the_y_axis_less_than_180_degrees() {
@@ -31,6 +30,6 @@ mod test {
     fn test_get_angle_is_the_inverse_of_rotating_the_y_axis_by_amount(original_angle: f64) {
         let point = Point2D { x: 0.0, y: 100.0 };
 
-        assert_floats_equal(point.rotate(original_angle).get_angle(), original_angle);
+        assert_relative_eq!(point.rotate(original_angle).get_angle(), original_angle);
     }
 }
