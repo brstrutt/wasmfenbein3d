@@ -1,3 +1,5 @@
+use std::f64::consts::PI;
+
 use crate::primitives::{line2d::Line2D, point2d::Point2D, ray2d::Ray2D};
 
 #[derive(Clone)]
@@ -126,8 +128,17 @@ impl Camera {
     }
 
     pub fn rotate_vertically(&self, angle_radians: f64) -> Camera {
+        let rotated_vertical = self.vertical_ray.rotate(angle_radians);
+        let half_fov = self.vertical_fov_radians / 2.0;
+        let rotated_vertical_angle_to_x_axis =
+            rotated_vertical.direction.get_angle().abs() - (PI / 2.0);
+
         Camera {
-            vertical_ray: self.vertical_ray.rotate(angle_radians),
+            vertical_ray: if rotated_vertical_angle_to_x_axis.abs() < half_fov {
+                rotated_vertical
+            } else {
+                self.vertical_ray
+            },
             screen_column_rays: self.screen_column_rays.clone(),
             screen_row_rays: self.screen_row_rays.clone(),
             ..*self
