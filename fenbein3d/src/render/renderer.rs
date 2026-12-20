@@ -1,4 +1,4 @@
-use column_renderer::{ColumnRenderer, column_data::ColumnData};
+use column_renderer::ColumnRenderer;
 
 use crate::{
     primitives::{line2d::Line2D, point2d::Point2D},
@@ -95,7 +95,7 @@ pub fn render_walls(state: &mut State) {
                 .unwrap_or(&None)
             {
                 None => &vec![],
-                Some(plan) => &plan.column_data.paintings,
+                Some(plan) => &plan.paintings,
             };
 
             let right_paintings = match column_render_plans
@@ -103,7 +103,7 @@ pub fn render_walls(state: &mut State) {
                 .unwrap_or(&None)
             {
                 None => &vec![],
-                Some(plan) => &plan.column_data.paintings,
+                Some(plan) => &plan.paintings,
             };
 
             let border_paintings: Vec<&Painting> = left_paintings
