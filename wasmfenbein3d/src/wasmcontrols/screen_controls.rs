@@ -152,7 +152,7 @@ fn setup_camera_touch_control(state: Rc<RefCell<State>>, canvas: web_sys::HtmlCa
                         .screen_x();
 
                     if state.input.last_canvas_touch_point_x.is_some() {
-                        state.input.camera_rotation =
+                        state.input.camera_horizontal_rotation =
                             (state.input.last_canvas_touch_point_x.unwrap() - touch_x_position)
                                 * ACCELERATION;
                     }
