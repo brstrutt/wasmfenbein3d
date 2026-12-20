@@ -81,6 +81,17 @@ impl ops::Div<Point2D> for Point2D {
     }
 }
 
+impl ops::Div<f64> for Point2D {
+    type Output = Point2D;
+
+    fn div(self, _rhs: f64) -> Point2D {
+        Point2D {
+            x: self.x / _rhs,
+            y: self.y / _rhs,
+        }
+    }
+}
+
 impl Point2D {
     pub fn abs(&self) -> Point2D {
         Point2D {
