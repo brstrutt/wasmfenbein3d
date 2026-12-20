@@ -1,7 +1,4 @@
-use crate::{
-    controls::InputState,
-    render::{camera::Camera, screen_buffer::ScreenBuffer},
-};
+use crate::{controls::InputState, render::screen_buffer::ScreenBuffer};
 
 pub mod config;
 use config::*;
@@ -9,6 +6,8 @@ pub mod stats;
 pub mod textures;
 pub mod world;
 use world::*;
+pub mod camera;
+use camera::*;
 
 pub struct State {
     pub screen_buffer: ScreenBuffer,

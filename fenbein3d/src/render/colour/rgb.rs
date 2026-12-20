@@ -1,6 +1,6 @@
 use std::ops;
 
-use super::colour::Colour;
+use super::Colour;
 
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub struct RGB {

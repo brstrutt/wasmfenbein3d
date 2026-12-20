@@ -1,4 +1,4 @@
-use super::rgb::RGB;
+use super::colour::rgb::RGB;
 
 pub struct ScreenBuffer {
     pixels: Vec<u8>,

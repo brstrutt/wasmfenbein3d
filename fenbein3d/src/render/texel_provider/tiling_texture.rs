@@ -1,7 +1,8 @@
-use super::{
-    colour::Colour, rgb_palette::RgbPalette, texel_provider::TexelProvider, texture::Texture,
+use super::{TexelProvider, texture::Texture};
+use crate::{
+    primitives::{line2d::Line2D, point2d::Point2D},
+    render::{colour::Colour, rgb_palette::RgbPalette},
 };
-use crate::primitives::{line2d::Line2D, point2d::Point2D};
 
 #[derive(Clone)]
 pub struct TilingTexture {

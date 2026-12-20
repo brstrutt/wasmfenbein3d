@@ -1,6 +1,5 @@
+use crate::render::colour::rgb::RGB;
 use std::f64::consts::PI;
-
-use crate::render::rgb::RGB;
 
 pub struct Config {
     pub highlight_colour: RGB,

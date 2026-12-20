@@ -1,8 +1,8 @@
 use std::{collections::HashMap, rc::Rc};
 
 use crate::render::{
-    rgb_palette::RgbPalette, texel_provider::TexelProvider, texture::Texture,
-    tiling_texture::TilingTexture,
+    rgb_palette::RgbPalette,
+    texel_provider::{TexelProvider, texture::Texture, tiling_texture::TilingTexture},
 };
 
 pub struct RawTexture {

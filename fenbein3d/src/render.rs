@@ -8,20 +8,15 @@ use distance_to_brightness_level::distance_to_brightness_level;
 
 use std::cell::RefCell;
 
-pub mod camera;
-mod colour;
+pub mod colour;
 mod column_data;
 mod column_renderer;
 mod distance_to_brightness_level;
-pub mod rgb;
 pub mod rgb_brightness_lookup_table;
 pub mod rgb_palette;
-pub mod rgbv;
 mod row_renderer;
 pub mod screen_buffer;
 pub mod texel_provider;
-pub mod texture;
-pub mod tiling_texture;
 
 pub fn render_to_screen_buffer(state: &RefCell<State>) {
     let mut state = state.borrow_mut();

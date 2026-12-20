@@ -1,4 +1,4 @@
-use super::rgb::RGB;
+use super::colour::rgb::RGB;
 use super::rgb_brightness_lookup_table::RgbBrightnessLookupTable;
 use std::collections::HashMap;
 use std::rc::Rc;

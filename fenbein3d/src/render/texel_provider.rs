@@ -1,5 +1,8 @@
 use super::colour::Colour;
 
+pub mod texture;
+pub mod tiling_texture;
+
 pub trait TexelProvider {
     fn get_texel(&self, x: isize, y: isize) -> &dyn Colour;
 

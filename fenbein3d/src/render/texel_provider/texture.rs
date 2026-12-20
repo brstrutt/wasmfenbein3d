@@ -2,12 +2,14 @@ use std::io::Cursor;
 
 use image::ImageReader;
 
-use super::colour::Colour;
-use super::rgb::WHITE;
-use super::rgb_palette::RgbPalette;
-use super::rgbv::RGBV;
-use super::texel_provider::TexelProvider;
-use crate::primitives::{line2d::Line2D, point2d::Point2D};
+use super::TexelProvider;
+use crate::{
+    primitives::{line2d::Line2D, point2d::Point2D},
+    render::{
+        colour::{Colour, rgb::WHITE, rgbv::RGBV},
+        rgb_palette::RgbPalette,
+    },
+};
 
 #[derive(Clone)]
 pub struct Texture {
@@ -86,7 +88,7 @@ impl TexelProvider for Texture {
         #[cfg(debug_assertions)]
         {
             if x < 0 || y < 0 || x as usize >= self.width || y as usize >= self.height {
-                use crate::render::rgb;
+                use crate::render::colour::rgb;
 
                 return &rgb::ERROR;
             }

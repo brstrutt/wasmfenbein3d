@@ -4,8 +4,7 @@ use super::{
 };
 use crate::{
     primitives::{point2d::Point2D, ray2d::Ray2D},
-    render::camera::Camera,
-    state::{config::Config, world::painting::Painting},
+    state::{camera::Camera, config::Config, world::painting::Painting},
 };
 
 pub struct ColumnRenderer<'a> {
