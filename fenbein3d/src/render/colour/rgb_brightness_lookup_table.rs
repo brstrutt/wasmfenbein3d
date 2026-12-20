@@ -1,4 +1,4 @@
-use super::colour::rgb::{RGB, WHITE};
+use super::rgb::{RGB, WHITE};
 
 const BRIGHTNESS_FLOOR: usize = 10;
 const BRIGHTNESS_FLOOR_F64: f64 = BRIGHTNESS_FLOOR as f64;

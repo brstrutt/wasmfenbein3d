@@ -1,11 +1,14 @@
-use super::{
-    column_data::ColumnData, distance_to_brightness_level::distance_to_brightness_level,
-    screen_buffer::ScreenBuffer, texel_provider::TexelProvider,
-};
 use crate::{
     primitives::{point2d::Point2D, ray2d::Ray2D},
+    render::{
+        colour::distance_to_brightness_level::distance_to_brightness_level,
+        screen_buffer::ScreenBuffer, texel_provider::TexelProvider,
+    },
     state::{camera::Camera, config::Config, world::painting::Painting},
 };
+
+pub mod column_data;
+use column_data::ColumnData;
 
 pub struct ColumnRenderer<'a> {
     screen: ScreenSpace,

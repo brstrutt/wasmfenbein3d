@@ -5,10 +5,7 @@ use image::ImageReader;
 use super::TexelProvider;
 use crate::{
     primitives::{line2d::Line2D, point2d::Point2D},
-    render::{
-        colour::{Colour, rgb::WHITE, rgbv::RGBV},
-        rgb_palette::RgbPalette,
-    },
+    render::colour::{Colour, rgb::WHITE, rgb_palette::RgbPalette, rgbv::RGBV},
 };
 
 #[derive(Clone)]

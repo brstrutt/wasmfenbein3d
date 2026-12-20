@@ -1,10 +1,9 @@
 use std::rc::Rc;
 
-use crate::render::rgb_brightness_lookup_table::RgbBrightnessLookupTable;
-use crate::render::rgb_palette::RgbPalette;
-
-use super::Colour;
-use super::rgb::RGB;
+use super::{
+    Colour, rgb::RGB, rgb_brightness_lookup_table::RgbBrightnessLookupTable,
+    rgb_palette::RgbPalette,
+};
 
 #[derive(Clone)]
 pub struct RGBV {

@@ -1,6 +1,7 @@
-use crate::state::camera::Camera;
-
-use super::{screen_buffer::ScreenBuffer, texel_provider::TexelProvider};
+use crate::{
+    render::{screen_buffer::ScreenBuffer, texel_provider::TexelProvider},
+    state::camera::Camera,
+};
 
 pub fn render_row(
     y: &usize,

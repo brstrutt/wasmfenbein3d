@@ -1,7 +1,7 @@
 use super::{TexelProvider, texture::Texture};
 use crate::{
     primitives::{line2d::Line2D, point2d::Point2D},
-    render::{colour::Colour, rgb_palette::RgbPalette},
+    render::colour::{Colour, rgb_palette::RgbPalette},
 };
 
 #[derive(Clone)]
