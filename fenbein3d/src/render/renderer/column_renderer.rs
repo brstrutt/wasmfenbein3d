@@ -4,7 +4,11 @@ use crate::{
         colour::distance_to_brightness_level::distance_to_brightness_level,
         screen_buffer::ScreenBuffer, texel_provider::TexelProvider,
     },
-    state::{camera::Camera, config::Config, world::painting::Painting},
+    state::{
+        camera::Camera,
+        config::Config,
+        world::{painting::Painting, walls::WallCollision},
+    },
 };
 
 pub mod column_data;
@@ -36,11 +40,30 @@ impl<'a> ColumnRenderer<'a> {
     pub fn init(
         screen_x: usize,
         screen_height: isize,
-        column: ColumnData<'a>,
+        nearest_wall_intersection: WallCollision<'a>,
         screen_buffer: &ScreenBuffer,
         selected_painting_ids: &Vec<String>,
         camera: &Camera,
     ) -> Self {
+        let distance_from_camera = Point2D::dist(
+            &camera.horizontal_ray.origin,
+            &nearest_wall_intersection.intersection,
+        );
+
+        let wall_x_pos = nearest_wall_intersection
+            .wall
+            .get_wall_space_x_position(&nearest_wall_intersection.intersection);
+        let paintings = nearest_wall_intersection
+            .wall
+            .get_paintings_in_column(wall_x_pos);
+
+        let column = ColumnData {
+            wall_x_pos,
+            nearest_wall_intersection,
+            paintings,
+            distance_from_camera,
+        };
+
         let wall_height = column.nearest_wall_intersection.wall.height_metres;
 
         let mut wall_start_y = 0.0;
