@@ -32,3 +32,6 @@ jobs:
         
         - name: Check example builds
           run: cd example && cargo build && cd ..
+
+        - name: Confirm unit tests all pass
+          run: cargo test
