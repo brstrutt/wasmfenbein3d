@@ -77,8 +77,44 @@ impl Camera {
         self.screen_row_rays[row]
     }
 
-    pub fn ray_angle_step_between_rows(&self) -> f64 {
-        self.vertical_fov_radians / self.screen_height as f64
+    pub fn row_for_ray(&self, ray: &Ray2D) -> isize {
+        // Calculate the line representing the camera plane
+        let camera_plane_first_ray = self.screen_row_rays[0];
+        let camera_plane_last_ray = self.screen_row_rays[self.screen_height - 1];
+        let relative_camera_plane = Line2D {
+            start: camera_plane_first_ray.origin + camera_plane_first_ray.direction,
+            end: camera_plane_last_ray.origin + camera_plane_last_ray.direction,
+        };
+
+        // Extend the line in both directions so we can detect collisions outside the bounds of the camera
+        let stretched_plane = relative_camera_plane.scale_around_center(1_000_000.0);
+
+        let collision = ray.intersection(&stretched_plane);
+        if let Some(collision) = collision {
+            let plane_length = relative_camera_plane.length();
+            let pixel_length = plane_length / self.screen_height as f64;
+            let length_along_camera_plane = Line2D {
+                start: collision,
+                end: relative_camera_plane.start,
+            }
+            .length();
+            let pixel_distance_to_camera_plane_origin = length_along_camera_plane / pixel_length;
+
+            let absolute_pixel_dist = pixel_distance_to_camera_plane_origin as isize;
+
+            // Figure out if our collision is inside the bounds of the camera plane, or if it is outside
+            // If it is outside (specifically BEFORE the camera plane origin) we need to make the pixel count negative to represent this
+            let collision_relative_to_plane_origin = collision - relative_camera_plane.start;
+            let collision_rotated_onto_plane = collision_relative_to_plane_origin
+                .rotate(-1.0 * relative_camera_plane.direction().get_angle());
+            if collision_rotated_onto_plane.y > 0.0 {
+                absolute_pixel_dist
+            } else {
+                -1 * absolute_pixel_dist
+            }
+        } else {
+            panic!("Ray to camera plane did not collide with it.")
+        }
     }
 
     pub fn rotate(&self, angle_radians: f64) -> Camera {

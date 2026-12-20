@@ -84,18 +84,14 @@ fn render_walls(state: &mut State) {
             let wall_intersection = state.world.nearest_wall_intersecting_ray(&ray);
 
             if let Some(wall_intersection) = wall_intersection {
-                let column_data = ColumnData::init(
-                    wall_intersection,
-                    &state.camera.ray.origin,
-                    &screen_height_f64,
-                );
+                let column_data = ColumnData::init(wall_intersection, &state.camera.ray.origin);
                 return Some(ColumnRenderer::init(
                     x,
                     &screen_height_f64,
                     column_data,
                     &state.screen_buffer,
                     &state.selected_painting_ids,
-                    &state.camera.height_m,
+                    &state.camera,
                 ));
             }
             None
