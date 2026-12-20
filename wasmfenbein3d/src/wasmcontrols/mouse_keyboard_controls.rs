@@ -74,7 +74,8 @@ fn setup_camera_mouse_control(state: Rc<RefCell<State>>) {
             let mut state = state.borrow_mut();
 
             if state.input.pointer_locked {
-                state.input.camera_rotation += e.movement_x();
+                state.input.camera_horizontal_rotation += e.movement_x();
+                state.input.camera_vertical_rotation -= e.movement_y();
             }
         },
     );

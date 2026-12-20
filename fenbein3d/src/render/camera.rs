@@ -125,6 +125,15 @@ impl Camera {
         }
     }
 
+    pub fn rotate_vertically(&self, angle_radians: f64) -> Camera {
+        Camera {
+            vertical_ray: self.vertical_ray.rotate(angle_radians),
+            screen_column_rays: self.screen_column_rays.clone(),
+            screen_row_rays: self.screen_row_rays.clone(),
+            ..*self
+        }
+    }
+
     fn calculate_camera_plane_rays(
         central_ray: Ray2D,
         ray_count: usize,
