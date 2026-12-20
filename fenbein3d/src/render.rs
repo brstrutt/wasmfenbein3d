@@ -57,11 +57,7 @@ fn render_background(state: &mut State) {
             continue;
         };
 
-        let distance_to_plane = Line2D {
-            start: camera.vertical_ray.origin,
-            end: plane_collision_point,
-        }
-        .length();
+        let distance_to_plane = plane_collision_point.x - camera.vertical_ray.origin.x;
 
         row_renderer::render_row(
             &y,
