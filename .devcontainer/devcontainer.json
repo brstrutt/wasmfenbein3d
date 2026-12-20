@@ -17,7 +17,8 @@
 							"underline": false
 						}
 					}
-				}
+				},
+				"rust-analyzer.imports.prefix": "plain"
 			},
 			"extensions": [
 				"fill-labs.dependi"
