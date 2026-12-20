@@ -33,7 +33,7 @@ struct ColumnSegment<'a> {
 impl<'a> ColumnRenderer<'a> {
     pub fn init(
         screen_x: usize,
-        screen_height: &'a f64,
+        screen_height: isize,
         column: ColumnData<'a>,
         screen_buffer: &ScreenBuffer,
         selected_painting_ids: &Vec<String>,
@@ -44,31 +44,31 @@ impl<'a> ColumnRenderer<'a> {
         let mut wall_start_y = 0.0;
 
         let mut screen_start_y: isize = 0;
-        let mut screen_end_y: isize = *screen_height as isize;
+        let mut screen_end_y: isize = screen_height;
 
         let wall_top_ray = Ray2D::new(
             camera.vertical_ray.origin,
             Point2D::new(column.distance_from_camera, wall_height) - camera.vertical_ray.origin,
         );
-        let wall_top_pixel_coord = camera.row_for_ray(&wall_top_ray);
+        let wall_top_pixel_coord = camera.row_for_ray(&wall_top_ray).unwrap_or(isize::MAX);
 
         let wall_bottom_ray = Ray2D::new(
             camera.vertical_ray.origin,
             Point2D::new(column.distance_from_camera, 0.0) - camera.vertical_ray.origin,
         );
-        let wall_bottom_pixel_coord = camera.row_for_ray(&wall_bottom_ray);
+        let wall_bottom_pixel_coord = camera.row_for_ray(&wall_bottom_ray).unwrap_or(isize::MIN);
 
         let wall_height_pixels = (wall_bottom_pixel_coord - wall_top_pixel_coord) as f64;
 
         if wall_top_pixel_coord > 0 {
-            screen_start_y = wall_top_pixel_coord;
+            screen_start_y = wall_top_pixel_coord.max(0).min(screen_height);
         } else {
             wall_start_y += -1.0 * wall_top_pixel_coord as f64 * wall_height / wall_height_pixels;
         }
 
         if wall_bottom_pixel_coord < screen_end_y && wall_bottom_pixel_coord > wall_top_pixel_coord
         {
-            screen_end_y = wall_bottom_pixel_coord;
+            screen_end_y = wall_bottom_pixel_coord.max(0).min(screen_height);
         }
 
         let wall_space_pixel_increment = wall_height / wall_height_pixels;

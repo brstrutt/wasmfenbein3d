@@ -72,7 +72,7 @@ fn render_background(state: &mut State) {
 
 fn render_walls(state: &mut State) {
     let screen_buffer = &state.screen_buffer;
-    let screen_height_f64 = screen_buffer.height() as f64;
+    let screen_height = screen_buffer.height() as isize;
 
     let column_render_plans = (0..screen_buffer.width())
         .map(|x| {
@@ -83,7 +83,7 @@ fn render_walls(state: &mut State) {
                 let column_data = ColumnData::init(wall_intersection, &state.camera.ray.origin);
                 return Some(ColumnRenderer::init(
                     x,
-                    &screen_height_f64,
+                    screen_height,
                     column_data,
                     &state.screen_buffer,
                     &state.selected_painting_ids,

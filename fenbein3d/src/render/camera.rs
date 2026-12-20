@@ -77,7 +77,7 @@ impl Camera {
         self.screen_row_rays[row]
     }
 
-    pub fn row_for_ray(&self, ray: &Ray2D) -> isize {
+    pub fn row_for_ray(&self, ray: &Ray2D) -> Option<isize> {
         // Calculate the line representing the camera plane
         let camera_plane_first_ray = self.screen_row_rays[0];
         let camera_plane_last_ray = self.screen_row_rays[self.screen_height - 1];
@@ -108,12 +108,12 @@ impl Camera {
             let collision_rotated_onto_plane = collision_relative_to_plane_origin
                 .rotate(-1.0 * relative_camera_plane.direction().get_angle());
             if collision_rotated_onto_plane.y > 0.0 {
-                absolute_pixel_dist
+                Some(absolute_pixel_dist)
             } else {
-                -1 * absolute_pixel_dist
+                Some(-1 * absolute_pixel_dist)
             }
         } else {
-            panic!("Ray to camera plane did not collide with it.")
+            None
         }
     }
 
