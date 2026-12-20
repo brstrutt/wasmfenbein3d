@@ -1,6 +1,7 @@
 use super::point2d::Point2D;
 mod get_angle;
 mod intersection;
+mod operators;
 mod rotate;
 mod target_position;
 
