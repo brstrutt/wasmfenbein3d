@@ -2,7 +2,11 @@ use super::{
     column_data::ColumnData, distance_to_brightness_level::distance_to_brightness_level,
     screen_buffer::ScreenBuffer, texel_provider::TexelProvider,
 };
-use crate::state::{config::Config, world::painting::Painting};
+use crate::{
+    primitives::{point2d::Point2D, ray2d::Ray2D},
+    render::camera::Camera,
+    state::{config::Config, world::painting::Painting},
+};
 
 pub struct ColumnRenderer<'a> {
     screen: ScreenSpace,
@@ -33,38 +37,42 @@ impl<'a> ColumnRenderer<'a> {
         column: ColumnData<'a>,
         screen_buffer: &ScreenBuffer,
         selected_painting_ids: &Vec<String>,
-        camera_height: &f64,
+        camera: &Camera,
     ) -> Self {
         let wall_height = column.nearest_wall_intersection.wall.height_metres;
-        let wall_space_pixel_height = wall_height / column.height_pixels;
-        let mut wall_space_pixel_increment = wall_space_pixel_height;
-        let mut screen_space_wall_increment = column.height_pixels / wall_height;
 
         let mut wall_start_y = 0.0;
 
         let mut screen_start_y: isize = 0;
         let mut screen_end_y: isize = *screen_height as isize;
 
-        let camera_height_in_wall_space = camera_height / wall_height;
+        let wall_top_ray = Ray2D::new(
+            camera.vertical_ray.origin,
+            Point2D::new(column.distance_from_camera, wall_height) - camera.vertical_ray.origin,
+        );
+        let wall_top_pixel_coord = camera.row_for_ray(&wall_top_ray);
 
-        if column.height_pixels > *screen_height {
-            let offscreen_pixel_count = column.height_pixels - screen_height;
-            let pixels_above_top_of_screen =
-                offscreen_pixel_count * (1.0 - camera_height_in_wall_space);
-            let wallspace_adjustment = pixels_above_top_of_screen * wall_space_pixel_height;
-            wall_start_y += wallspace_adjustment;
+        let wall_bottom_ray = Ray2D::new(
+            camera.vertical_ray.origin,
+            Point2D::new(column.distance_from_camera, 0.0) - camera.vertical_ray.origin,
+        );
+        let wall_bottom_pixel_coord = camera.row_for_ray(&wall_bottom_ray);
+
+        let wall_height_pixels = (wall_bottom_pixel_coord - wall_top_pixel_coord) as f64;
+
+        if wall_top_pixel_coord > 0 {
+            screen_start_y = wall_top_pixel_coord;
         } else {
-            // Ceil() the result to make the resulting wall height smaller. This avoids an issue where the wall is one pixel too tall and triggers index out of bounds errors when accessing the texture array
-            screen_start_y += ((screen_height - column.height_pixels)
-                * (1.0 - camera_height_in_wall_space))
-                .ceil() as isize;
-            screen_end_y -= ((screen_height - column.height_pixels) * camera_height_in_wall_space)
-                .ceil() as isize;
-
-            //Update wall_space_pixel_increment as the start/end positions may not be exactly column_height distance apart
-            wall_space_pixel_increment = wall_height / (screen_end_y - screen_start_y) as f64;
-            screen_space_wall_increment = (screen_end_y - screen_start_y) as f64 / wall_height;
+            wall_start_y += -1.0 * wall_top_pixel_coord as f64 * wall_height / wall_height_pixels;
         }
+
+        if wall_bottom_pixel_coord < screen_end_y && wall_bottom_pixel_coord > wall_top_pixel_coord
+        {
+            screen_end_y = wall_bottom_pixel_coord;
+        }
+
+        let wall_space_pixel_increment = wall_height / wall_height_pixels;
+        let screen_space_wall_increment = wall_height_pixels / wall_height;
 
         let wall_texture = column.nearest_wall_intersection.wall.texture.as_ref();
         let wall_texture_space_x = column.wall_x_pos * wall_texture.width_f64() / wall_height;
