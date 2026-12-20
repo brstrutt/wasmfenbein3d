@@ -20,15 +20,15 @@ fn setup_character_motion_loop(state: Rc<RefCell<State>>) {
         let velocity_per_s = if state.input.sprint { 12.0 } else { 4.0 };
         let velocity = velocity_per_s * time_since_last_frame_s;
 
-        let camera_rotation = state.camera.ray.get_angle();
+        let camera_rotation = state.camera.horizontal_ray.get_angle();
         let motion = state
             .input
             .get_cameraspace_movement_direction()
             .rotate(camera_rotation)
             * velocity;
 
-        state.camera.ray.origin =
-            motion::move_object(state.camera.ray.origin, &motion, &state.world);
+        state.camera.horizontal_ray.origin =
+            motion::move_object(state.camera.horizontal_ray.origin, &motion, &state.world);
         state.camera.refresh_screen_rays();
 
         state.update_selected_paintings();
@@ -45,7 +45,9 @@ fn setup_camera_motion_loop(state: Rc<RefCell<State>>) {
         state.input.camera_rotation = 0;
 
         if camera_rotation != 0 {
-            state.camera = state.camera.rotate(camera_rotation as f64 * ROTATION_SPEED);
+            state.camera = state
+                .camera
+                .rotate_horizontally(camera_rotation as f64 * ROTATION_SPEED);
             state.camera.refresh_screen_rays();
         }
     });

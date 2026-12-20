@@ -2,8 +2,7 @@ use crate::primitives::{line2d::Line2D, point2d::Point2D, ray2d::Ray2D};
 
 #[derive(Clone)]
 pub struct Camera {
-    // TODO: Maybe rename this to horizontal_ray, but it would be a breaking change to the interface and make the camera more confusing for people who don't need to care about the vertical ray...
-    pub ray: Ray2D,
+    pub horizontal_ray: Ray2D,
     pub vertical_ray: Ray2D,
     pub height_m: f64,
     screen_width: usize,
@@ -16,12 +15,12 @@ pub struct Camera {
 
 impl Camera {
     pub fn new(
+        camera_height: f64,
         screen_width: usize,
         screen_height: usize,
         horizontal_fov_radians: f64,
         vertical_fov_radians: f64,
     ) -> Camera {
-        let camera_height = 1.0;
         let central_horizontal_ray =
             Ray2D::new(Point2D { x: 0.0, y: 0.0 }, Point2D { x: 0.0, y: 1.0 });
         let central_vertical_ray = Ray2D::new(
@@ -32,7 +31,7 @@ impl Camera {
             Point2D { x: 1.0, y: 0.0 },
         );
         Camera {
-            ray: central_horizontal_ray,
+            horizontal_ray: central_horizontal_ray,
             vertical_ray: central_vertical_ray,
             height_m: camera_height,
             screen_width,
@@ -56,7 +55,7 @@ impl Camera {
 
     pub fn refresh_screen_rays(&mut self) {
         self.screen_column_rays = Camera::calculate_camera_plane_rays(
-            self.ray,
+            self.horizontal_ray,
             self.screen_width,
             self.horizontal_fov_radians,
         );
@@ -117,9 +116,9 @@ impl Camera {
         }
     }
 
-    pub fn rotate(&self, angle_radians: f64) -> Camera {
+    pub fn rotate_horizontally(&self, angle_radians: f64) -> Camera {
         Camera {
-            ray: self.ray.rotate(angle_radians),
+            horizontal_ray: self.horizontal_ray.rotate(angle_radians),
             screen_column_rays: self.screen_column_rays.clone(),
             screen_row_rays: self.screen_row_rays.clone(),
             ..*self
