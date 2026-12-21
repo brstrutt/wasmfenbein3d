@@ -6,9 +6,11 @@ use crate::{
 pub struct RasterisedWallColumn {
     pub top_pixel: isize,
     pub bottom_pixel: isize,
-    pub pixel_height_m: f64,
     pub pixels_per_meter: f64,
     pub highest_visible_point_m: f64,
+    pub wall_x_pos: f64,
+    pub wall_texture_space_x: f64,
+    pub wall_texture_space_y_increment: f64,
 }
 
 impl RasterisedWallColumn {
@@ -33,8 +35,8 @@ impl RasterisedWallColumn {
 
         // Calculate the height of a pixel on this wall, and how many pixels there are per meter of the wall
         let height_pixels = (wall_bottom_pixel_coord - wall_top_pixel_coord) as f64;
-        let pixel_height_m = wall.wall.height_metres / height_pixels;
         let pixels_per_meter = height_pixels / wall.wall.height_metres;
+        let pixel_height_m = wall.wall.height_metres / height_pixels;
 
         // Calculate the first and last pixels on the screen where the wall should be rendered
         if wall_bottom_pixel_coord < bottom_pixel && wall_bottom_pixel_coord > wall_top_pixel_coord
@@ -49,12 +51,23 @@ impl RasterisedWallColumn {
             highest_visible_point_m += -wall_top_pixel_coord as f64 * pixel_height_m;
         }
 
+        // Get the horizontal position on the wall that the ray hit
+        let wall_x_pos = wall.wall.get_wall_space_x_position(&wall.intersection);
+
+        // Calculate coordinates we will use the read colours from the wall texture
+        let wall_texture = wall.wall.texture.as_ref();
+        let wall_texture_space_x = wall_x_pos * wall_texture.width_f64() / wall.wall.height_metres;
+        let wall_texture_space_y_increment =
+            (pixel_height_m * wall_texture.height_f64()) / wall.wall.height_metres;
+
         Self {
             top_pixel,
             bottom_pixel,
-            pixel_height_m,
             pixels_per_meter,
             highest_visible_point_m,
+            wall_x_pos,
+            wall_texture_space_x,
+            wall_texture_space_y_increment,
         }
     }
 

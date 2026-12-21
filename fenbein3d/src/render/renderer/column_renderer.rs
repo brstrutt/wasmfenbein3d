@@ -1,10 +1,7 @@
-use rasterised_wall_column::RasterisedWallColumn;
-
 use crate::{
-    primitives::{point2d::Point2D, ray2d::Ray2D},
     render::{
         colour::distance_to_brightness_level::distance_to_brightness_level,
-        screen_buffer::ScreenBuffer, texel_provider::TexelProvider,
+        screen_buffer::ScreenBuffer,
     },
     state::{
         camera::Camera,
@@ -13,8 +10,11 @@ use crate::{
     },
 };
 
+mod column_segment;
+use column_segment::ColumnSegment;
 pub mod get_wall_collisions;
 mod rasterised_wall_column;
+use rasterised_wall_column::RasterisedWallColumn;
 
 pub struct ColumnRenderer<'a> {
     screen: ScreenSpace,
@@ -28,16 +28,6 @@ struct ScreenSpace {
     column_last_pixel_index: usize,
 }
 
-struct ColumnSegment<'a> {
-    texture: &'a dyn TexelProvider,
-    screen_space_end_y: usize,
-    texture_space_x: f64,
-    texture_space_start_y: f64,
-    texture_space_y_increment: f64,
-    should_highlight: bool,
-    painting_id: String,
-}
-
 impl<'a> ColumnRenderer<'a> {
     pub fn init(
         screen_x: usize,
@@ -47,38 +37,23 @@ impl<'a> ColumnRenderer<'a> {
         selected_painting_ids: &Vec<String>,
         camera: &Camera,
     ) -> Self {
-        // Get the horizontal position on the wall that the ray hit
-        let wall_x_pos = nearest_wall_intersection
-            .wall
-            .get_wall_space_x_position(&nearest_wall_intersection.intersection);
-
-        // Grab the list of paintings at that position
-        let paintings = nearest_wall_intersection
-            .wall
-            .get_paintings_in_column(wall_x_pos);
-
-        let wall_height = nearest_wall_intersection.wall.height_metres;
-
         // Calculate the position of the top and bottom of the wall in screen space, AND the first position on the wall that we will be rendering
         let rasterised_wall =
             RasterisedWallColumn::new(screen_height, nearest_wall_intersection, camera);
 
-        // Now we create a lambda we can use to add a "wall" segment to the render plan
-        let wall_texture = nearest_wall_intersection.wall.texture.as_ref();
-        let wall_texture_space_x = wall_x_pos * wall_texture.width_f64() / wall_height;
-        let wall_texture_space_y_increment =
-            (rasterised_wall.pixel_height_m * wall_texture.height_f64()) / wall_height;
+        // Grab the list of paintings at that position
+        let paintings = nearest_wall_intersection
+            .wall
+            .get_paintings_in_column(rasterised_wall.wall_x_pos);
 
-        let create_wall_segment = |screen_space_start, screen_space_end_y| ColumnSegment {
-            texture: wall_texture.as_ref(),
-            screen_space_end_y: screen_space_end_y as usize,
-            texture_space_x: wall_texture_space_x,
-            texture_space_start_y: rasterised_wall.screen_y_to_wall_y(screen_space_start)
-                * wall_texture.height_f64()
-                / wall_height,
-            texture_space_y_increment: wall_texture_space_y_increment,
-            should_highlight: false,
-            painting_id: String::from(""),
+        // Now we create a lambda we can use to add a "wall" segment to the render plan
+        let create_wall_segment = |screen_space_start, screen_space_end_y| {
+            ColumnSegment::new_wall_segment(
+                screen_space_start,
+                screen_space_end_y,
+                nearest_wall_intersection,
+                &rasterised_wall,
+            )
         };
 
         // Now we create the render plan for this column, by looping through each painting on the wall and adding wall/painting segments to the plan as appropriate
@@ -112,7 +87,7 @@ impl<'a> ColumnRenderer<'a> {
                 let screen_space_end_y =
                     painting_bottom_screen_space.min(rasterised_wall.bottom_pixel as isize);
                 let painting_is_selected = selected_painting_ids.contains(&painting.id);
-                let texture_space_x = (wall_x_pos - painting.top_left_corner.x)
+                let texture_space_x = (rasterised_wall.wall_x_pos - painting.top_left_corner.x)
                     * painting.texture.width_f64()
                     / painting.width;
 
