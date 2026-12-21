@@ -124,11 +124,11 @@ fn setup_camera_touch_control(state: Rc<RefCell<State>>, canvas: web_sys::HtmlCa
             if state.input.pointer_locked {
                 let touch_points = e.target_touches();
                 if touch_points.length() > 0 {
-                    let touch_x_position = touch_points
+                    let touch_position = touch_points
                         .item(0)
-                        .expect("Failed to get first touch point on the canvas")
-                        .screen_x();
-                    state.input.last_canvas_touch_point_x = Some(touch_x_position);
+                        .expect("Failed to get first touch point on the canvas");
+                    state.input.last_canvas_touch_point =
+                        Some((touch_position.screen_x(), touch_position.screen_y()));
                 }
             }
         },
@@ -146,18 +146,19 @@ fn setup_camera_touch_control(state: Rc<RefCell<State>>, canvas: web_sys::HtmlCa
 
                 let touch_points = e.target_touches();
                 if touch_points.length() > 0 {
-                    let touch_x_position = touch_points
+                    let touch_position = touch_points
                         .item(0)
-                        .expect("Failed to get first touch point on the canvas")
-                        .screen_x();
+                        .expect("Failed to get first touch point on the canvas");
 
-                    if state.input.last_canvas_touch_point_x.is_some() {
+                    if let Some(last_touch_point) = state.input.last_canvas_touch_point {
                         state.input.camera_horizontal_rotation =
-                            (state.input.last_canvas_touch_point_x.unwrap() - touch_x_position)
-                                * ACCELERATION;
+                            (last_touch_point.0 - touch_position.screen_x()) * ACCELERATION;
+                        state.input.camera_vertical_rotation =
+                            (last_touch_point.1 - touch_position.screen_y()) * ACCELERATION * -1;
                     }
 
-                    state.input.last_canvas_touch_point_x = Some(touch_x_position);
+                    state.input.last_canvas_touch_point =
+                        Some((touch_position.screen_x(), touch_position.screen_y()));
                 }
             }
         },
@@ -171,7 +172,7 @@ fn setup_camera_touch_control(state: Rc<RefCell<State>>, canvas: web_sys::HtmlCa
             e.prevent_default();
             let mut state = cloned_state.borrow_mut();
             if state.input.pointer_locked {
-                state.input.last_canvas_touch_point_x = None;
+                state.input.last_canvas_touch_point = None;
             }
         },
     );

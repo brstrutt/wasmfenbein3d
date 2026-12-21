@@ -9,7 +9,7 @@ pub struct InputState {
     pub camera_horizontal_rotation: i32,
     pub camera_vertical_rotation: i32,
     pub pointer_locked: bool,
-    pub last_canvas_touch_point_x: Option<i32>,
+    pub last_canvas_touch_point: Option<(i32, i32)>,
     pub touch_has_moved_camera: bool,
 }
 
@@ -38,7 +38,7 @@ impl InputState {
             camera_horizontal_rotation: 0,
             camera_vertical_rotation: 0,
             pointer_locked: false,
-            last_canvas_touch_point_x: None,
+            last_canvas_touch_point: None,
             touch_has_moved_camera: false,
         }
     }
