@@ -4,6 +4,7 @@ use crate::primitives::{line2d::Line2D, point2d::Point2D, ray2d::Ray2D};
 pub struct WallCollision<'a> {
     pub intersection: Point2D,
     pub wall: &'a Wall,
+    pub dist: f64,
 }
 
 pub fn nearest_wall_intersection<'a>(
@@ -22,6 +23,7 @@ pub fn nearest_wall_intersection<'a>(
                 closest_collision = Some(WallCollision {
                     intersection: intersection_point,
                     wall,
+                    dist,
                 })
             }
         }
@@ -46,6 +48,7 @@ pub fn nearest_wall_intersecting_line<'a>(
                 closest_collision = Some(WallCollision {
                     intersection: intersection_point,
                     wall,
+                    dist,
                 });
             }
         }

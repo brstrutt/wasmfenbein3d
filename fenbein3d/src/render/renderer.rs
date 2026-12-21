@@ -51,14 +51,16 @@ pub fn render_background(state: &mut State) {
 }
 
 pub fn render_walls(state: &mut State) {
-    let screen_buffer = &state.screen_buffer;
-    let screen_height = screen_buffer.height() as isize;
-
-    let column_render_plans = (0..screen_buffer.width())
-        .map(|x| {
-            let ray = state.camera.ray_for_column(x);
-            let wall_intersection = state.world.nearest_wall_intersecting_ray(&ray);
-
+    let column_wall_collisions = column_renderer::get_wall_collisions::get_wall_collisions(
+        &state.screen_buffer,
+        &state.camera,
+        &state.world,
+    );
+    let screen_height = state.screen_buffer.height() as isize;
+    let column_render_plans = column_wall_collisions
+        .iter()
+        .enumerate()
+        .map(|(x, wall_intersection)| {
             if let Some(wall_intersection) = wall_intersection {
                 return Some(ColumnRenderer::init(
                     x,

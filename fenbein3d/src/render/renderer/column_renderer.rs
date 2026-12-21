@@ -1,3 +1,5 @@
+use rasterised_wall_column::RasterisedWallColumn;
+
 use crate::{
     primitives::{point2d::Point2D, ray2d::Ray2D},
     render::{
@@ -10,6 +12,9 @@ use crate::{
         world::{painting::Painting, walls::WallCollision},
     },
 };
+
+pub mod get_wall_collisions;
+mod rasterised_wall_column;
 
 pub struct ColumnRenderer<'a> {
     screen: ScreenSpace,
@@ -37,81 +42,38 @@ impl<'a> ColumnRenderer<'a> {
     pub fn init(
         screen_x: usize,
         screen_height: isize,
-        nearest_wall_intersection: WallCollision<'a>,
+        nearest_wall_intersection: &WallCollision<'a>,
         screen_buffer: &ScreenBuffer,
         selected_painting_ids: &Vec<String>,
         camera: &Camera,
     ) -> Self {
-        // We calculate how far the wall is from the camera
-        let distance_from_camera = Point2D::dist(
-            &camera.horizontal_ray.origin,
-            &nearest_wall_intersection.intersection,
-        );
-
-        // Then the horizontal position on the wall that the ray hit
+        // Get the horizontal position on the wall that the ray hit
         let wall_x_pos = nearest_wall_intersection
             .wall
             .get_wall_space_x_position(&nearest_wall_intersection.intersection);
 
-        // Then grab the list of paintings at that position
+        // Grab the list of paintings at that position
         let paintings = nearest_wall_intersection
             .wall
             .get_paintings_in_column(wall_x_pos);
 
         let wall_height = nearest_wall_intersection.wall.height_metres;
 
-        // This block calculates the position of the top and bottom of the wall in screen space, AND the first position on the wall that we will be rendering
-        let mut wall_start_y = 0.0;
-
-        let mut screen_start_y: isize = 0;
-        let mut screen_end_y: isize = screen_height;
-
-        let wall_top_ray = Ray2D::new(
-            camera.vertical_ray.origin,
-            Point2D::new(distance_from_camera, wall_height) - camera.vertical_ray.origin,
-        );
-        let wall_top_pixel_coord = camera.row_for_ray(&wall_top_ray).unwrap_or(isize::MAX);
-
-        let wall_bottom_ray = Ray2D::new(
-            camera.vertical_ray.origin,
-            Point2D::new(distance_from_camera, 0.0) - camera.vertical_ray.origin,
-        );
-        let wall_bottom_pixel_coord = camera.row_for_ray(&wall_bottom_ray).unwrap_or(isize::MIN);
-
-        let wall_height_pixels = (wall_bottom_pixel_coord - wall_top_pixel_coord) as f64;
-
-        if wall_top_pixel_coord > 0 {
-            screen_start_y = wall_top_pixel_coord.max(0).min(screen_height);
-        } else {
-            wall_start_y += -1.0 * wall_top_pixel_coord as f64 * wall_height / wall_height_pixels;
-        }
-
-        if wall_bottom_pixel_coord < screen_end_y && wall_bottom_pixel_coord > wall_top_pixel_coord
-        {
-            screen_end_y = wall_bottom_pixel_coord.max(0).min(screen_height);
-        }
-
-        // Here we create lambdas we can use to convert between wall space and screen space
-        let wall_space_pixel_increment = wall_height / wall_height_pixels;
-        let screen_space_wall_increment = wall_height_pixels / wall_height;
-        let wall_space_y_to_screen_space_y = |wall_space_y: f64| {
-            ((wall_space_y - wall_start_y) * screen_space_wall_increment).round() as isize
-        };
-        let screen_space_y_to_wall_space_y = |screen_space_y: isize| {
-            (screen_space_y as f64 / screen_space_wall_increment) + wall_start_y
-        };
+        // Calculate the position of the top and bottom of the wall in screen space, AND the first position on the wall that we will be rendering
+        let rasterised_wall =
+            RasterisedWallColumn::new(screen_height, nearest_wall_intersection, camera);
 
         // Now we create a lambda we can use to add a "wall" segment to the render plan
         let wall_texture = nearest_wall_intersection.wall.texture.as_ref();
         let wall_texture_space_x = wall_x_pos * wall_texture.width_f64() / wall_height;
         let wall_texture_space_y_increment =
-            (wall_space_pixel_increment * wall_texture.height_f64()) / wall_height;
+            (rasterised_wall.pixel_height_m * wall_texture.height_f64()) / wall_height;
 
         let create_wall_segment = |screen_space_start, screen_space_end_y| ColumnSegment {
             texture: wall_texture.as_ref(),
             screen_space_end_y: screen_space_end_y as usize,
             texture_space_x: wall_texture_space_x,
-            texture_space_start_y: screen_space_y_to_wall_space_y(screen_space_start)
+            texture_space_start_y: rasterised_wall.screen_y_to_wall_y(screen_space_start)
                 * wall_texture.height_f64()
                 / wall_height,
             texture_space_y_increment: wall_texture_space_y_increment,
@@ -125,9 +87,9 @@ impl<'a> ColumnRenderer<'a> {
         for painting in &paintings {
             // Calculate the current painting's top and bottom in screen space
             let painting_top_screen_space =
-                wall_space_y_to_screen_space_y(painting.top_left_corner.y);
+                rasterised_wall.wall_y_to_screen_y(painting.top_left_corner.y);
             let painting_bottom_screen_space =
-                wall_space_y_to_screen_space_y(painting.bottom_right_corner.y);
+                rasterised_wall.wall_y_to_screen_y(painting.bottom_right_corner.y);
 
             // Calculate the first and last positions on the painting itself that will be rendered in this segment
             let texture_space_y_increment = painting.texture.height_f64()
@@ -147,7 +109,8 @@ impl<'a> ColumnRenderer<'a> {
 
             // If there is space for another segment in the render plan, add a segment containing this painting
             if painting_bottom_screen_space > segment_start_y {
-                let screen_space_end_y = painting_bottom_screen_space.min(screen_end_y as isize);
+                let screen_space_end_y =
+                    painting_bottom_screen_space.min(rasterised_wall.bottom_pixel as isize);
                 let painting_is_selected = selected_painting_ids.contains(&painting.id);
                 let texture_space_x = (wall_x_pos - painting.top_left_corner.x)
                     * painting.texture.width_f64()
@@ -167,8 +130,11 @@ impl<'a> ColumnRenderer<'a> {
         }
 
         // Add a final wall segment to cover the rest of the wall space between the bottom of the last segment and the bottom of the wall
-        if segment_start_y < screen_end_y {
-            render_plan.push(create_wall_segment(segment_start_y, screen_end_y));
+        if segment_start_y < rasterised_wall.bottom_pixel {
+            render_plan.push(create_wall_segment(
+                segment_start_y,
+                rasterised_wall.bottom_pixel,
+            ));
         }
 
         // Finally we return an object containing:
@@ -179,11 +145,11 @@ impl<'a> ColumnRenderer<'a> {
         ColumnRenderer {
             screen: ScreenSpace {
                 current_pixel_index: screen_buffer
-                    .coord_to_pixel_index(&screen_x, &(screen_start_y as usize)),
+                    .coord_to_pixel_index(&screen_x, &(rasterised_wall.top_pixel as usize)),
                 column_last_pixel_index: screen_buffer
-                    .coord_to_pixel_index(&screen_x, &(screen_end_y as usize)),
+                    .coord_to_pixel_index(&screen_x, &(rasterised_wall.bottom_pixel as usize)),
             },
-            brightness_level: distance_to_brightness_level(distance_from_camera),
+            brightness_level: distance_to_brightness_level(nearest_wall_intersection.dist),
             render_plan,
             paintings,
         }
