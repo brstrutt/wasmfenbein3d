@@ -33,11 +33,11 @@ impl RasterisedWallColumn {
         );
 
         // Determine the pixel coord of the top and bottom part of the screen
-        let wall_top_pixel_coord = camera.row_for_ray(&wall_top_ray).unwrap_or(isize::MAX);
-        let wall_bottom_pixel_coord = camera.row_for_ray(&wall_bottom_ray).unwrap_or(isize::MIN);
+        let wall_top_pixel_coord = camera.row_for_ray(&wall_top_ray).unwrap_or(isize::MIN);
+        let wall_bottom_pixel_coord = camera.row_for_ray(&wall_bottom_ray).unwrap_or(isize::MAX);
 
         // Calculate the height of a pixel on this wall, and how many pixels there are per meter of the wall
-        let height_pixels = (wall_bottom_pixel_coord - wall_top_pixel_coord) as f64;
+        let height_pixels = wall_bottom_pixel_coord.saturating_sub(wall_top_pixel_coord) as f64;
         let pixels_per_meter = height_pixels / wall.wall.height_metres;
         let pixel_height_m = wall.wall.height_metres / height_pixels;
 
@@ -51,7 +51,7 @@ impl RasterisedWallColumn {
             top_pixel = wall_top_pixel_coord.max(0).min(screen_height);
         } else {
             // If the top of the wall is above the top of the screen, calculate the highest point of the wall that needs to be rendered
-            highest_visible_point_m += -wall_top_pixel_coord as f64 * pixel_height_m;
+            highest_visible_point_m += -1.0 * wall_top_pixel_coord as f64 * pixel_height_m;
         }
 
         // Get the horizontal position on the wall that the ray hit
