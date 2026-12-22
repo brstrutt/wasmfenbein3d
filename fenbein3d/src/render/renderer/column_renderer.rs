@@ -11,15 +11,16 @@ use crate::{
 };
 
 mod column_segment;
-use column_segment::ColumnSegment;
 pub mod get_wall_collisions;
 mod rasterised_wall_column;
 use rasterised_wall_column::RasterisedWallColumn;
+mod render_plan;
+use render_plan::RenderPlan;
 
 pub struct ColumnRenderer<'a> {
     screen: ScreenSpace,
     brightness_level: usize,
-    render_plan: Vec<ColumnSegment<'a>>,
+    pub render_plan: RenderPlan<'a>,
     pub paintings: Vec<&'a Painting>,
 }
 
@@ -37,87 +38,25 @@ impl<'a> ColumnRenderer<'a> {
         selected_painting_ids: &Vec<String>,
         camera: &Camera,
     ) -> Self {
-        // Calculate the position of the top and bottom of the wall in screen space, AND the first position on the wall that we will be rendering
+        // Pre-calculate useful information like the top/bottom pixel coords the wall should render to, the distance we should travel down the wall every time we move down one pixel, etc
         let rasterised_wall =
             RasterisedWallColumn::new(screen_height, nearest_wall_intersection, camera);
 
-        // Grab the list of paintings at that position
+        // Grab the list of paintings we need to render in this column
         let paintings = nearest_wall_intersection
             .wall
             .get_paintings_in_column(rasterised_wall.wall_x_pos);
 
-        // Now we create a lambda we can use to add a "wall" segment to the render plan
-        let create_wall_segment = |screen_space_start, screen_space_end_y| {
-            ColumnSegment::new_wall_segment(
-                screen_space_start,
-                screen_space_end_y,
-                nearest_wall_intersection,
-                &rasterised_wall,
-            )
-        };
+        // Create the render plan for this column, by looping through each painting on the wall and adding wall/painting segments to the plan as appropriate
+        let render_plan = RenderPlan::create(
+            nearest_wall_intersection,
+            &rasterised_wall,
+            &paintings,
+            selected_painting_ids,
+        );
 
-        // Now we create the render plan for this column, by looping through each painting on the wall and adding wall/painting segments to the plan as appropriate
-        let mut segment_start_y: isize = 0;
-        let mut render_plan = vec![];
-        for painting in &paintings {
-            // Calculate the current painting's top and bottom in screen space
-            let painting_top_screen_space =
-                rasterised_wall.wall_y_to_screen_y(painting.top_left_corner.y);
-            let painting_bottom_screen_space =
-                rasterised_wall.wall_y_to_screen_y(painting.bottom_right_corner.y);
-
-            // Calculate the first and last positions on the painting itself that will be rendered in this segment
-            let texture_space_y_increment = painting.texture.height_f64()
-                / (painting_bottom_screen_space - painting_top_screen_space) as f64;
-
-            let texture_space_start_y = if painting_top_screen_space > segment_start_y {
-                // If there is space before the current painting that currently doesn't have a segment in it, insert a wall segment in that gap
-                render_plan.push(create_wall_segment(
-                    segment_start_y.clone(),
-                    painting_top_screen_space,
-                ));
-                segment_start_y = painting_top_screen_space;
-                0.0
-            } else {
-                (segment_start_y - painting_top_screen_space) as f64 * texture_space_y_increment
-            };
-
-            // If there is space for another segment in the render plan, add a segment containing this painting
-            if painting_bottom_screen_space > segment_start_y {
-                let screen_space_end_y =
-                    painting_bottom_screen_space.min(rasterised_wall.bottom_pixel as isize);
-                let painting_is_selected = selected_painting_ids.contains(&painting.id);
-                let texture_space_x = (rasterised_wall.wall_x_pos - painting.top_left_corner.x)
-                    * painting.texture.width_f64()
-                    / painting.width;
-
-                render_plan.push(ColumnSegment {
-                    texture: painting.texture.as_ref().as_ref(),
-                    screen_space_end_y: painting_bottom_screen_space as usize,
-                    texture_space_x: texture_space_x,
-                    texture_space_start_y: texture_space_start_y,
-                    texture_space_y_increment,
-                    should_highlight: painting_is_selected,
-                    painting_id: painting.id.clone(),
-                });
-                segment_start_y = screen_space_end_y;
-            }
-        }
-
-        // Add a final wall segment to cover the rest of the wall space between the bottom of the last segment and the bottom of the wall
-        if segment_start_y < rasterised_wall.bottom_pixel {
-            render_plan.push(create_wall_segment(
-                segment_start_y,
-                rasterised_wall.bottom_pixel,
-            ));
-        }
-
-        // Finally we return an object containing:
-        // - The render plan
-        // - The paintings present in this column
-        // - The pixels on the screen where this render plan should start/stop
-        // - The brightness level to apply to wall
         ColumnRenderer {
+            render_plan,
             screen: ScreenSpace {
                 current_pixel_index: screen_buffer
                     .coord_to_pixel_index(&screen_x, &(rasterised_wall.top_pixel as usize)),
@@ -125,7 +64,6 @@ impl<'a> ColumnRenderer<'a> {
                     .coord_to_pixel_index(&screen_x, &(rasterised_wall.bottom_pixel as usize)),
             },
             brightness_level: distance_to_brightness_level(nearest_wall_intersection.dist),
-            render_plan,
             paintings,
         }
     }
@@ -138,7 +76,7 @@ impl<'a> ColumnRenderer<'a> {
     ) {
         let mut current_pixel_index = self.screen.current_pixel_index;
         let mut screen_space_y = 0;
-        for segment in &self.render_plan {
+        for segment in &self.render_plan.segments {
             let mut screen_pixels_processed = 0;
             let mut screen_pixels_left_to_process = segment.screen_space_end_y - screen_space_y;
 

@@ -4,9 +4,12 @@ use crate::{
 };
 
 pub struct RasterisedWallColumn {
+    // Stats to help render the wall to the correct pixels on the screen
     pub top_pixel: isize,
     pub bottom_pixel: isize,
     pub pixels_per_meter: f64,
+
+    // Stats to help us find the correct colour from the wall texture without needing to convert from screen space to texture space coords every pixel
     pub highest_visible_point_m: f64,
     pub wall_x_pos: f64,
     pub wall_texture_space_x: f64,
