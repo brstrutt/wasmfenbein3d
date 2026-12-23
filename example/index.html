@@ -31,7 +31,13 @@
         <button data-action="wasmfenbein3d_character_input_move_right">►</button>
       </div>
     </div>
-    <div id="pop_up_page" hidden>I'm a popup page. One day I might have unique content.</div>
+    <div id="pop_up_page" hidden>
+      <p>I'm a popup page. One day I might have unique content.</p>
+      <button id="close_pop_up_page"
+        onclick="var evt = arguments[0]; evt.preventDefault(); document.getElementById('pop_up_page').hidden = true;">
+        Close
+      </button>
+    </div>
   </div>
 </body>
 
