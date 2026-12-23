@@ -61,7 +61,7 @@ pub fn setup(
             move |_e: TouchEvent| {
                 let state = state.borrow();
 
-                if !state.input.touch_has_moved_camera && state.input.pointer_locked {
+                if !state.input.touch_has_moved_camera {
                     let item_ids = state.input.get_items_under_cursor(&state);
                     for id in item_ids {
                         on_click(id.as_str());
