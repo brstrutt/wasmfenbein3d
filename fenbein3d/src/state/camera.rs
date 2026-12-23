@@ -150,27 +150,12 @@ impl Camera {
         ray_count: usize,
         fov_radians: f64,
     ) -> Vec<Ray2D> {
-        let half_fov = fov_radians / 2.0;
-
         let mut rays = vec![central_ray; ray_count];
-        let last_ray_index = ray_count - 1;
+        let fov_step_per_ray = fov_radians / ray_count as f64;
 
-        rays[0] = central_ray.rotate(-1.0 * half_fov);
-        rays[last_ray_index] = central_ray.rotate(half_fov);
-
-        let relative_camera_plane = Line2D {
-            start: rays[0].direction,
-            end: rays[last_ray_index].direction,
-        };
-
-        let camera_plane_direction = relative_camera_plane.direction();
-        let pixel_length = camera_plane_direction.length() / ray_count as f64;
-        let pixel_step = camera_plane_direction.normalise() * pixel_length;
-        let mut target_pixel = relative_camera_plane.start + central_ray.origin;
-
-        for ray_id in 1..ray_count - 1 {
-            rays[ray_id] = rays[ray_id].target_position(target_pixel);
-            target_pixel += pixel_step;
+        for ray_id in 0..ray_count {
+            let ray_coord: i64 = ray_id as i64 - (ray_count as i64 / 2);
+            rays[ray_id] = rays[ray_id].rotate(fov_step_per_ray * ray_coord as f64);
         }
         rays
     }
