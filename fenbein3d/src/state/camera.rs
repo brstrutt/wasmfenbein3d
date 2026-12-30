@@ -78,6 +78,13 @@ impl Camera {
         self.screen_row_rays[row]
     }
 
+    pub fn ray_top(&self) -> Ray2D {
+        self.screen_row_rays[0]
+    }
+
+    pub fn ray_bottom(&self) -> Ray2D {
+        self.screen_row_rays[self.screen_height - 1]
+    }
     pub fn row_for_ray(&self, ray: &Ray2D) -> Option<isize> {
         // Calculate the line representing the camera plane
         let camera_plane_first_ray = self.screen_row_rays[0];

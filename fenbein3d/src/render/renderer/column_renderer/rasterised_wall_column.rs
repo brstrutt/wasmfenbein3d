@@ -1,5 +1,5 @@
 use crate::{
-    primitives::{point2d::Point2D, ray2d::Ray2D},
+    primitives::{line2d::Line2D, point2d::Point2D, ray2d::Ray2D},
     state::{camera::Camera, world::walls::WallCollision},
 };
 
@@ -18,41 +18,55 @@ pub struct RasterisedWallColumn {
 
 impl RasterisedWallColumn {
     pub fn new(screen_height: isize, wall: &WallCollision, camera: &Camera) -> Self {
-        let mut top_pixel = 0;
-        let mut bottom_pixel = screen_height;
-        let mut highest_visible_point_m = 0.0;
+        // Create the wall as a line in vertical camera space
+        let vertical_camera_space_wall = Line2D {
+            start: Point2D::new(wall.dist, wall.wall.height_metres),
+            end: Point2D::new(wall.dist, 0.0),
+        };
 
         // Create rays to the top and bottom of the wall from the camera
         let wall_top_ray = Ray2D::new(
             camera.vertical_ray.origin,
-            Point2D::new(wall.dist, wall.wall.height_metres) - camera.vertical_ray.origin,
+            vertical_camera_space_wall.start - camera.vertical_ray.origin,
         );
         let wall_bottom_ray = Ray2D::new(
             camera.vertical_ray.origin,
-            Point2D::new(wall.dist, 0.0) - camera.vertical_ray.origin,
+            vertical_camera_space_wall.end - camera.vertical_ray.origin,
         );
 
         // Determine the pixel coord of the top and bottom part of the screen
-        let wall_top_pixel_coord = camera.row_for_ray(&wall_top_ray).unwrap_or(isize::MIN);
-        let wall_bottom_pixel_coord = camera.row_for_ray(&wall_bottom_ray).unwrap_or(isize::MAX);
+        let top_ray_collision = camera.ray_top().intersection(&vertical_camera_space_wall);
+        let bottom_ray_collision = camera
+            .ray_bottom()
+            .intersection(&vertical_camera_space_wall);
+        let (top_pixel, highest_visible_point_m) = if let Some(collision) = top_ray_collision {
+            (0, wall.wall.height_metres - collision.y)
+        } else {
+            (
+                camera
+                    .row_for_ray(&wall_top_ray)
+                    .unwrap_or(isize::MIN)
+                    .max(0),
+                0.0,
+            )
+        };
+        let (bottom_pixel, lowest_visible_point_m) = if let Some(collision) = bottom_ray_collision {
+            (screen_height - 1, wall.wall.height_metres - collision.y)
+        } else {
+            (
+                camera
+                    .row_for_ray(&wall_bottom_ray)
+                    .unwrap_or(isize::MAX)
+                    .min(screen_height - 1),
+                wall.wall.height_metres,
+            )
+        };
 
         // Calculate the height of a pixel on this wall, and how many pixels there are per meter of the wall
-        let height_pixels = wall_bottom_pixel_coord.saturating_sub(wall_top_pixel_coord) as f64;
-        let pixels_per_meter = height_pixels / wall.wall.height_metres;
-        let pixel_height_m = wall.wall.height_metres / height_pixels;
-
-        // Calculate the first and last pixels on the screen where the wall should be rendered
-        if wall_bottom_pixel_coord < bottom_pixel && wall_bottom_pixel_coord > wall_top_pixel_coord
-        {
-            bottom_pixel = wall_bottom_pixel_coord.max(0).min(screen_height);
-        }
-
-        if wall_top_pixel_coord > 0 {
-            top_pixel = wall_top_pixel_coord.max(0).min(screen_height);
-        } else {
-            // If the top of the wall is above the top of the screen, calculate the highest point of the wall that needs to be rendered
-            highest_visible_point_m += -1.0 * wall_top_pixel_coord as f64 * pixel_height_m;
-        }
+        let height_pixels = bottom_pixel.saturating_sub(top_pixel) as f64;
+        let displayed_wall_height = lowest_visible_point_m - highest_visible_point_m;
+        let pixels_per_meter = height_pixels / displayed_wall_height;
+        let pixel_height_m = displayed_wall_height / height_pixels;
 
         // Get the horizontal position on the wall that the ray hit
         let wall_x_pos = wall.wall.get_wall_space_x_position(&wall.intersection);
