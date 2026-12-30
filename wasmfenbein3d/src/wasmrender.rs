@@ -6,14 +6,18 @@ use crate::wasmutils;
 
 pub fn setup(state: Rc<RefCell<State>>, canvas: web_sys::HtmlCanvasElement) {
     wasmutils::run_function_every_animation_frame(move || {
-        let render_start_time = wasmutils::now_in_ms();
-        fenbein3d::render::render_to_screen_buffer(&state);
-        let mut state = state.borrow_mut();
-        copy_buffer_to_canvas(&state.screen_buffer, &canvas);
-        let render_end_time = wasmutils::now_in_ms();
+        if state.try_borrow().is_ok() {
+            let render_start_time = wasmutils::now_in_ms();
+            fenbein3d::render::render_to_screen_buffer(&state);
+            let state = state.try_borrow_mut();
+            if let Ok(mut state) = state {
+                copy_buffer_to_canvas(&state.screen_buffer, &canvas);
+                let render_end_time = wasmutils::now_in_ms();
 
-        state.stats.render_frame.last_duration_ms = render_end_time - render_start_time;
-        state.stats.render_frame.last_time_ms = render_start_time;
+                state.stats.render_frame.last_duration_ms = render_end_time - render_start_time;
+                state.stats.render_frame.last_time_ms = render_start_time;
+            }
+        }
     });
 }
 

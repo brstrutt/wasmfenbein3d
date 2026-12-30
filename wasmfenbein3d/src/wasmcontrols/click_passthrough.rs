@@ -17,9 +17,11 @@ pub fn setup(
             &mut EventTarget::from(canvas.clone()),
             "click",
             move |_e: MouseEvent| {
-                let state = state.borrow();
+                let state = state.try_borrow();
 
-                if state.input.pointer_locked {
+                if let Ok(state) = state
+                    && state.input.pointer_locked
+                {
                     for id in &state.selected_painting_ids {
                         on_click(id.as_str());
                     }
@@ -34,8 +36,10 @@ pub fn setup(
             &mut EventTarget::from(canvas.clone()),
             "touchstart",
             move |_e: TouchEvent| {
-                let mut state = state.borrow_mut();
-                state.input.touch_has_moved_camera = false;
+                let state = state.try_borrow_mut();
+                if let Ok(mut state) = state {
+                    state.input.touch_has_moved_camera = false;
+                }
             },
         );
     }
@@ -46,9 +50,11 @@ pub fn setup(
             &mut EventTarget::from(canvas.clone()),
             "touchmove",
             move |_e: TouchEvent| {
-                let mut state = state.borrow_mut();
+                let state = state.try_borrow_mut();
 
-                state.input.touch_has_moved_camera = true;
+                if let Ok(mut state) = state {
+                    state.input.touch_has_moved_camera = true;
+                }
             },
         );
     }
@@ -59,9 +65,11 @@ pub fn setup(
             &mut EventTarget::from(canvas),
             "touchend",
             move |_e: TouchEvent| {
-                let state = state.borrow();
+                let state = state.try_borrow();
 
-                if !state.input.touch_has_moved_camera {
+                if let Ok(state) = state
+                    && !state.input.touch_has_moved_camera
+                {
                     let item_ids = state.input.get_items_under_cursor(&state);
                     for id in item_ids {
                         on_click(id.as_str());

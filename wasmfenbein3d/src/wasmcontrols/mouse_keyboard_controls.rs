@@ -28,8 +28,10 @@ fn setup_mouse_capture_on_click(
             &mut EventTarget::from(canvas.clone()),
             "click",
             move |_e: Event| {
-                let state = state.borrow();
-                if !state.input.pointer_locked {
+                let state = state.try_borrow();
+                if let Ok(state) = state
+                    && !state.input.pointer_locked
+                {
                     canvas.request_pointer_lock();
                 }
             },
@@ -40,12 +42,14 @@ fn setup_mouse_capture_on_click(
         &mut EventTarget::from(wasmutils::document()),
         "pointerlockchange",
         move |_e: Event| {
-            let mut state = state.borrow_mut();
-            state.input.pointer_locked = wasmutils::document().pointer_lock_element().is_some();
-            if !state.input.pointer_locked {
-                state.input.reset_movement();
-            } else {
-                on_mouse_capture();
+            let state = state.try_borrow_mut();
+            if let Ok(mut state) = state {
+                state.input.pointer_locked = wasmutils::document().pointer_lock_element().is_some();
+                if !state.input.pointer_locked {
+                    state.input.reset_movement();
+                } else {
+                    on_mouse_capture();
+                }
             }
         },
     );
@@ -56,9 +60,11 @@ fn setup_camera_mouse_control(state: Rc<RefCell<State>>) {
         &mut EventTarget::from(wasmutils::document()),
         "mousemove",
         move |e: MouseEvent| {
-            let mut state = state.borrow_mut();
+            let state = state.try_borrow_mut();
 
-            if state.input.pointer_locked {
+            if let Ok(mut state) = state
+                && state.input.pointer_locked
+            {
                 state.input.camera_horizontal_rotation += e.movement_x();
                 state.input.camera_vertical_rotation -= e.movement_y();
             }
@@ -72,8 +78,10 @@ fn setup_keyboard_movement_controls(state: Rc<RefCell<State>>) {
         &mut EventTarget::from(wasmutils::document()),
         "keydown",
         move |e: KeyboardEvent| {
-            let mut state = cloned_state.borrow_mut();
-            if state.input.pointer_locked {
+            let state = cloned_state.try_borrow_mut();
+            if let Ok(mut state) = state
+                && state.input.pointer_locked
+            {
                 state.input.sprint = e.shift_key();
                 if let Some(direction) = utils::key_to_direction(e.key().as_str()) {
                     state
@@ -89,8 +97,10 @@ fn setup_keyboard_movement_controls(state: Rc<RefCell<State>>) {
         &mut EventTarget::from(wasmutils::document()),
         "keyup",
         move |e: KeyboardEvent| {
-            let mut state = cloned_state.borrow_mut();
-            if state.input.pointer_locked {
+            let state = cloned_state.try_borrow_mut();
+            if let Ok(mut state) = state
+                && state.input.pointer_locked
+            {
                 state.input.sprint = e.shift_key();
                 if let Some(direction) = utils::key_to_direction(e.key().as_str()) {
                     state

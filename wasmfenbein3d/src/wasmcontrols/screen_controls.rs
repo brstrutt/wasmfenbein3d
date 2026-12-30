@@ -119,15 +119,16 @@ fn setup_camera_touch_control(state: Rc<RefCell<State>>, canvas: web_sys::HtmlCa
         "touchstart",
         move |e: TouchEvent| {
             e.prevent_default();
-            let mut state = cloned_state.borrow_mut();
-
-            let touch_points = e.target_touches();
-            if touch_points.length() > 0 {
-                let touch_position = touch_points
-                    .item(0)
-                    .expect("Failed to get first touch point on the canvas");
-                state.input.last_canvas_touch_point =
-                    Some((touch_position.screen_x(), touch_position.screen_y()));
+            let state = cloned_state.try_borrow_mut();
+            if let Ok(mut state) = state {
+                let touch_points = e.target_touches();
+                if touch_points.length() > 0 {
+                    let touch_position = touch_points
+                        .item(0)
+                        .expect("Failed to get first touch point on the canvas");
+                    state.input.last_canvas_touch_point =
+                        Some((touch_position.screen_x(), touch_position.screen_y()));
+                }
             }
         },
     );
@@ -138,24 +139,26 @@ fn setup_camera_touch_control(state: Rc<RefCell<State>>, canvas: web_sys::HtmlCa
         "touchmove",
         move |e: TouchEvent| {
             e.prevent_default();
-            let mut state = cloned_state.borrow_mut();
-            const ACCELERATION: i32 = 4;
+            let state = cloned_state.try_borrow_mut();
+            if let Ok(mut state) = state {
+                const ACCELERATION: i32 = 4;
 
-            let touch_points = e.target_touches();
-            if touch_points.length() > 0 {
-                let touch_position = touch_points
-                    .item(0)
-                    .expect("Failed to get first touch point on the canvas");
+                let touch_points = e.target_touches();
+                if touch_points.length() > 0 {
+                    let touch_position = touch_points
+                        .item(0)
+                        .expect("Failed to get first touch point on the canvas");
 
-                if let Some(last_touch_point) = state.input.last_canvas_touch_point {
-                    state.input.camera_horizontal_rotation =
-                        (last_touch_point.0 - touch_position.screen_x()) * ACCELERATION;
-                    state.input.camera_vertical_rotation =
-                        (last_touch_point.1 - touch_position.screen_y()) * ACCELERATION * -1;
+                    if let Some(last_touch_point) = state.input.last_canvas_touch_point {
+                        state.input.camera_horizontal_rotation =
+                            (last_touch_point.0 - touch_position.screen_x()) * ACCELERATION;
+                        state.input.camera_vertical_rotation =
+                            (last_touch_point.1 - touch_position.screen_y()) * ACCELERATION * -1;
+                    }
+
+                    state.input.last_canvas_touch_point =
+                        Some((touch_position.screen_x(), touch_position.screen_y()));
                 }
-
-                state.input.last_canvas_touch_point =
-                    Some((touch_position.screen_x(), touch_position.screen_y()));
             }
         },
     );
