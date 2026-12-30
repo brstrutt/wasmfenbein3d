@@ -1,26 +1,22 @@
-use super::rgb::{RGB, WHITE};
+use super::rgb::RGB;
 
-const BRIGHTNESS_FLOOR: usize = 10;
-const BRIGHTNESS_FLOOR_F64: f64 = BRIGHTNESS_FLOOR as f64;
-pub const BRIGHTNESS_STEPS: usize = 10;
+/// This class exists to allow lighting within the rendering engine by looking up the RGB values that should be used for a given colour at a given brightness level
+/// It is currently disabled as generating these lookup tables on load takes up some time.
+/// TODO: Resurrect this implementation once we have some way to pre-process textures so these lookup tables can be generated offline rather than as part of loading
+
+const BRIGHTNESS_FLOOR: usize = 1;
+const BRIGHTNESS_STEPS: usize = BRIGHTNESS_FLOOR;
 pub const BRIGHTNESS_STEPS_F64: f64 = BRIGHTNESS_STEPS as f64;
 pub const MAX_BRIGHTNESS_INDEX: usize = BRIGHTNESS_STEPS - 1;
 
 #[derive(Clone)]
 pub struct RgbBrightnessLookupTable {
-    pub values: [RGB; BRIGHTNESS_STEPS],
+    pub values: [RGB; 1],
 }
 
 impl RgbBrightnessLookupTable {
     pub fn generate(max_value: &RGB) -> Self {
-        let mut values = [WHITE; BRIGHTNESS_STEPS];
-
-        for (index, value) in values.iter_mut().enumerate() {
-            let scaling_factor = (index as f64 + BRIGHTNESS_FLOOR_F64)
-                / (BRIGHTNESS_STEPS_F64 + BRIGHTNESS_FLOOR_F64);
-            *value = max_value * scaling_factor;
-        }
-
+        let values = [max_value.clone(); BRIGHTNESS_STEPS];
         RgbBrightnessLookupTable { values }
     }
 
