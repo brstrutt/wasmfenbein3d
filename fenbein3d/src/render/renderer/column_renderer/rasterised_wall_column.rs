@@ -51,13 +51,13 @@ impl RasterisedWallColumn {
             )
         };
         let (bottom_pixel, lowest_visible_point_m) = if let Some(collision) = bottom_ray_collision {
-            (screen_height - 1, wall.wall.height_metres - collision.y)
+            (screen_height, wall.wall.height_metres - collision.y)
         } else {
             (
                 camera
                     .row_for_ray(&wall_bottom_ray)
                     .unwrap_or(isize::MAX)
-                    .min(screen_height - 1),
+                    .min(screen_height),
                 wall.wall.height_metres,
             )
         };
