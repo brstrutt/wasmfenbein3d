@@ -64,8 +64,10 @@ fn setup_camera_motion_loop(state: Rc<RefCell<State>>) {
                     state.camera.refresh_screen_rays();
                 }
 
-                state.input.camera_horizontal_rotation = 0;
-                state.input.camera_vertical_rotation = 0;
+                if !state.input.persist_camera_rotation {
+                    state.input.camera_horizontal_rotation = 0;
+                    state.input.camera_vertical_rotation = 0;
+                }
             }
         }
     });
